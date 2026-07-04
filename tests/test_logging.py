@@ -12,7 +12,7 @@ from vitadex.services.planning_service import PlanningService
 
 def test_logging_of_planning_and_approval(conn, memory, tasks):
     task = tasks.create(
-        TaskRecord(title="Find a 6-month rental in Munich", area="home", goal="Find a home")
+        TaskRecord(title="Find a 6-month rental in Demo City", area="home", goal="Find a home")
     )
     PlanningService(conn, memory, tasks).create_plan(task.id)
     ApprovalService(conn).create(

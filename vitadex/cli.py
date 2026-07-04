@@ -206,7 +206,7 @@ def demo_seed() -> None:
     conn, _, memory, tasks = _services()
     task = tasks.create(
         TaskRecord(
-            title="Compare two anonymous apartment options",
+            title="Compare two anonymous temporary housing options",
             description="Demo task using synthetic data only.",
             area="home",
             goal="Prepare a safe shortlist and draft outreach without sending anything.",
@@ -220,7 +220,7 @@ def demo_seed() -> None:
             ],
             assumptions=[
                 "Commute should stay under 30 minutes.",
-                "Reliable Wi-Fi matters more than decorative amenities.",
+                "Reliable connectivity matters more than decorative amenities.",
             ],
             missing_info=["final viewing date", "exact monthly utility costs"],
             next_actions=[
@@ -256,7 +256,7 @@ def demo_seed() -> None:
     followup = FollowupService(conn).create(
         FollowupRecord(
             task_id=task.id,
-            title="Check whether the demo landlord replied",
+            title="Check whether the demo listing contact replied",
             due_date="2099-01-07",
             trigger_condition="No response after seven days.",
             action="Review the draft and decide whether a follow-up is still useful.",
@@ -266,7 +266,7 @@ def demo_seed() -> None:
     print_json(
         {
             "seeded": True,
-            "story": "Anonymous apartment shortlist with memory, task state, approval queue, and follow-up.",
+            "story": "Anonymous temporary housing shortlist with memory, task state, approval queue, and follow-up.",
             "task_id": task.id,
             "memory_id": memory_record.id,
             "approval_id": approval.id,

@@ -60,11 +60,11 @@ def test_cli_main_private_ops_workflow(tmp_path):
             "task",
             "create",
             "--title",
-            "Find a 6-month rental in Munich",
+            "Find a 6-month rental in Demo City",
             "--area",
             "home",
             "--goal",
-            "Find real options for a temporary rental in Munich",
+            "Find real options for a temporary rental in Demo City",
             "--autonomy-level",
             "A3",
         ],
@@ -120,7 +120,7 @@ def test_cli_main_private_ops_workflow(tmp_path):
             "task",
             "create",
             "--title",
-            "Look for another rental in Munich",
+            "Look for another rental in Demo City",
             "--area",
             "home",
             "--goal",
@@ -177,11 +177,11 @@ def test_demo_seed_creates_anonymous_dataset(tmp_path):
     output = _invoke(runner, root, ["demo", "seed"]).output
 
     assert '"seeded": true' in output
-    assert "Anonymous apartment shortlist" in output
+    assert "Anonymous temporary housing shortlist" in output
     assert "Synthetic demo data only" in output
     assert "vitadex dashboard" in output
     assert "vitadex approvals list" in output
-    assert "Compare two anonymous apartment options" in _invoke(runner, root, ["task", "list"]).output
+    assert "Compare two anonymous temporary housing options" in _invoke(runner, root, ["task", "list"]).output
     assert "Demo operator prefers short commutes" in _invoke(runner, root, ["memory", "list"]).output
     assert "Send anonymous availability request" in _invoke(runner, root, ["approvals", "list"]).output
-    assert "Check whether the demo landlord replied" in _invoke(runner, root, ["followups", "list"]).output
+    assert "Check whether the demo listing contact replied" in _invoke(runner, root, ["followups", "list"]).output

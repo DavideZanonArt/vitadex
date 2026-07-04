@@ -16,7 +16,7 @@ def test_gateway_rejects_external_action_without_approved_matching_approval(conn
         task_id="task_1",
         action_type="send_message",
         title="Send email",
-        payload={"to": "landlord@example.com"},
+        payload={"to": "listing contact@example.com"},
     )
 
     with pytest.raises(PermissionError):
@@ -43,7 +43,7 @@ def test_gateway_executes_external_action_only_with_approved_matching_approval(c
         task_id="task_1",
         action_type="send_message",
         title="Send email",
-        payload={"to": "landlord@example.com"},
+        payload={"to": "listing contact@example.com"},
     )
     approval = approvals.create(
         ApprovalRecord(

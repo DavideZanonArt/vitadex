@@ -38,10 +38,10 @@ def _seed_dashboard(root: Path, records_dir: Path) -> None:
     task = TaskRecord(
         title="Organize rental documents",
         area="home",
-        goal="Gather everything for the landlord submission",
+        goal="Gather everything for the listing contact submission",
         status="active",
         priority="high",
-        missing_info=["Need confirmation of the latest pay slips"],
+        missing_info=["Need confirmation of the latest demo attachment"],
     )
     TaskService(conn).create(task)
     ApprovalService(conn).create(
@@ -142,7 +142,7 @@ def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:
     _seed_dashboard(tmp_path, records_dir)
     client = _client(tmp_path, records_dir)
 
-    response = client.get("/api/operations", params={"kind": "approval", "search": "landlord"})
+    response = client.get("/api/operations", params={"kind": "approval", "search": "listing contact"})
 
     assert response.status_code == 200
     payload = response.json()

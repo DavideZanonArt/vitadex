@@ -14,15 +14,15 @@ from vitadex.services.audit_service import AuditService
 def test_agent_intake_creates_housing_workflow(conn, memory, tasks):
     memory.add(
         MemoryRecord(
-            text="For Munich, prefer a central area and reliable Wi-Fi.",
+            text="For Demo City, prefer a central area and reliable Wi-Fi.",
             type="preference",
             area="home",
-            tags=["munich", "rental"],
+            tags=["demo_city", "rental"],
         )
     )
     service = AgentIntakeService(conn, memory, tasks)
 
-    result = service.intake("Find me housing options to stay 6 months in Munich, center or max 10 minutes by car.")
+    result = service.intake("Find me housing options to stay 6 months in Demo City, center or max 10 minutes by car.")
 
     assert result["task"]["id"].startswith("task_")
     assert result["task"]["area"] == "home"
@@ -47,7 +47,7 @@ def test_agent_intake_cli_outputs_markdown_and_json(tmp_path):
         "VITADEX_SAFE_MODE": "true",
         "VITADEX_IGNORE_CONSTITUTION": "true",
     }
-    message = "Find me housing options to stay 6 months in Munich, center or max 10 minutes by car."
+    message = "Find me housing options to stay 6 months in Demo City, center or max 10 minutes by car."
 
     markdown = runner.invoke(app, ["agent", "intake", message], env=env)
 

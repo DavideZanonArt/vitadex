@@ -15,7 +15,7 @@ class HousingSearchSkill(Skill):
         name="Housing search",
         description="Search, structure, compare, and manage temporary housing research.",
         area="home",
-        trigger_examples=["rental", "munich", "house", "apartment", "housing"],
+        trigger_examples=["rental", "house", "apartment", "housing", "temporary stay"],
         required_inputs=["city", "expected duration"],
         optional_inputs=["budget", "neighborhoods", "parking", "Wi-Fi", "pets", "dates"],
         outputs=[
@@ -39,7 +39,7 @@ class HousingSearchSkill(Skill):
             "Create follow-ups.",
             "Request approval before external contacts.",
         ],
-        test_examples=[{"input": "Search for a 6-month rental in Munich", "matches": True}],
+        test_examples=[{"input": "Search for a temporary rental in Demo City", "matches": True}],
     )
 
     def plan(self, task: TaskRecord, context: SkillContext) -> PlanRecord:
@@ -48,12 +48,11 @@ class HousingSearchSkill(Skill):
             "maximum monthly budget",
             "exact move-in and move-out dates",
             "number of people",
-            "parking and Wi-Fi requirements",
+            "connectivity and accessibility requirements",
         ]
         assumptions = [
             "Research is limited to private life and does not use business data or tools.",
-            "Duration: 6 months.",
-            "Area: Munich city center or at most 10 minutes by car from the center.",
+            "Target city and duration still need confirmation.",
             "No external contact is sent without approval.",
         ]
         return PlanRecord(
@@ -76,12 +75,12 @@ class HousingSearchSkill(Skill):
             steps=[
                 PlanStep(
                     title="Define criteria",
-                    description="Confirm budget, dates, people, neighborhoods, and constraints.",
+                    description="Confirm budget, dates, occupants, areas, and constraints.",
                     output="criteria",
                 ),
                 PlanStep(
                     title="Prepare sources",
-                    description="Set up the source list: rental portals, serviced apartments, agencies, verified groups.",
+                    description="Set up the source list: rental portals, serviced housing, agencies, and verified groups.",
                     tool="BrowserTool(mock)",
                     output="sources",
                 ),
@@ -100,7 +99,7 @@ class HousingSearchSkill(Skill):
                 ),
                 PlanStep(
                     title="Follow-up",
-                    description="Create reminders at 3 and 7 days for landlord or agency replies.",
+                    description="Create reminders at 3 and 7 days for listing contact replies.",
                     output="follow-up",
                 ),
                 PlanStep(
@@ -114,8 +113,8 @@ class HousingSearchSkill(Skill):
             approval_points=[
                 {
                     "action_type": "send_message",
-                    "title": "Send Munich rental availability request",
-                    "description": "Send the draft to landlords or agencies after user review.",
+                    "title": "Send demo housing availability request",
+                    "description": "Send the draft to listing contacts after user review.",
                     "risk_level": "medium",
                     "sensitivity_level": "personal",
                     "payload": {"template": "templates/emails/housing-request-en.md"},
@@ -132,7 +131,7 @@ class HousingSearchSkill(Skill):
             ],
             followups=[
                 {
-                    "title": "Follow up with landlords or agencies with no reply",
+                    "title": "Follow up with listing contacts with no reply",
                     "due_date": (datetime.now(UTC) + timedelta(days=3)).date().isoformat(),
                     "trigger_condition": "No reply after 3 days",
                     "action": "Prepare a follow-up email",
@@ -155,27 +154,27 @@ class HousingSearchSkill(Skill):
         return {
             "dry_run": dry_run,
             "search_strategy": [
-                "Query: furnished apartment Munich 6 months city center",
-                "Query: temporary rental München 6 Monate möbliert Zentrum",
-                "Sources: rental portals, serviced apartments, local agencies, relocation services, verified groups.",
+                "Query: furnished temporary housing target city",
+                "Query: serviced housing flexible stay target area",
+                "Sources: rental portals, serviced housing providers, local agencies, relocation services, verified groups.",
             ],
             "comparison_columns": [
                 "name",
                 "url",
                 "area",
-                "drive_time_to_center_min",
+                "travel_time",
                 "monthly_price",
                 "deposit",
                 "furnished",
-                "Wi-Fi",
-                "parking",
+                "connectivity",
+                "accessibility",
                 "minimum_duration",
                 "required_documents",
                 "risks",
                 "next_action",
             ],
             "drafts": {
-                "en": "I would like to ask whether the apartment is available for an approximately 6-month temporary rental...",
+                "en": "I would like to ask whether the listing is available for a temporary stay...",
             },
             "recommendation_next": "Confirm budget and dates before sending requests.",
         }

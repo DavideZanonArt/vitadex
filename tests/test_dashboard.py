@@ -7,7 +7,7 @@ from vitadex.services.dashboard_service import DashboardService
 def test_dashboard_output(conn, tasks):
     tasks.create(
         TaskRecord(
-            title="Find a 6-month rental in Munich",
+            title="Find a 6-month rental in Demo City",
             area="home",
             goal="Find a home",
             status="active",

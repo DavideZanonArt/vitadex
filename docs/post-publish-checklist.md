@@ -15,13 +15,14 @@
 - update `CHANGELOG.md` for every release
 - keep `README.md` aligned with the real setup
 - remove examples that become too close to real cases
+- keep `.env.example` aligned with the current runtime directories
 
 ## Local Runtime
 
 - use only `.env.local`
 - use only `CONSTITUTION.local.md`
 - keep `VITADEX_STATE_ROOT` outside the repository
-- do not commit memory, the records, logs, or workspace files
+- do not commit memory, records, event journals, exports, logs, or workspace files
 
 ## Release
 

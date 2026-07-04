@@ -16,7 +16,7 @@ vitadex web
 
 The seed creates:
 
-- one task about comparing anonymous apartment options
+- one task about comparing anonymous temporary housing options
 - one public memory preference
 - one draft-only approval
 - one follow-up
@@ -28,9 +28,9 @@ The data is intentionally generic. It should not be replaced with real user exam
 After seeding the demo:
 
 - `vitadex dashboard` should show local operational state.
-- `vitadex task list` should show `Compare two anonymous apartment options`.
+- `vitadex task list` should show `Compare two anonymous temporary housing options`.
 - `vitadex approvals list` should show `Send anonymous availability request`.
-- `vitadex followups list` should show `Check whether the demo landlord replied`.
+- `vitadex followups list` should show `Check whether the demo listing contact replied`.
 - `vitadex web` should start the local web dashboard.
 - the generated records should be synthetic and safe to inspect.
 - no external email, calendar, browser, payment, or messaging action should run.
@@ -42,7 +42,7 @@ After seeding the demo:
 ```json
 {
   "seeded": true,
-  "story": "Anonymous apartment shortlist with memory, task state, approval queue, and follow-up.",
+  "story": "Anonymous temporary housing shortlist with memory, task state, approval queue, and follow-up.",
   "task_id": "task_...",
   "memory_id": "mem_...",
   "approval_id": "appr_...",

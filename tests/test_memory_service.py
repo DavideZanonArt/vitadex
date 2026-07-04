@@ -7,15 +7,15 @@ from vitadex.models.memory import MemoryRecord
 def test_memory_add_search_deactivate(memory):
     record = memory.add(
         MemoryRecord(
-            text="I prefer temporary rentals in Munich with Wi-Fi.",
+            text="I prefer temporary rentals in Demo City with Wi-Fi.",
             type="preference",
             area="home",
-            tags=["munich"],
+            tags=["demo_city"],
         )
     )
-    assert memory.search("Munich")[0].id == record.id
+    assert memory.search("Demo City")[0].id == record.id
     memory.deactivate(record.id)
-    assert memory.search("Munich") == []
+    assert memory.search("Demo City") == []
     assert memory.list(active_only=False)[0].active is False
 
 

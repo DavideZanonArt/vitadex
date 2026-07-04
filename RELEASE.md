@@ -7,7 +7,10 @@ Use this checklist before tagging a public release.
 ```bash
 pytest
 ruff check .
-mypy vitadex
+vitadex records validate
+vitadex records manifest
+vitadex doctor
+mypy --no-incremental --no-sqlite-cache vitadex
 cd dashboard-web
 npm test -- --run
 npm run lint
@@ -26,11 +29,11 @@ Run these checks before publishing:
 
 ```bash
 git status --short
-git ls-files | rg '(^|/)(memory|housing|workspace|logs|records|\.env\.local)$'
+git ls-files | rg '(^|/)(memory|workspace|logs|records|events|exports|\.env\.local)$'
 detect-secrets scan --baseline .secrets.baseline
 ```
 
-The repository must not include personal memory, real tasks, runtime logs, Markdown records, `.env.local`, private documents, screenshots with real data, or credentials.
+The repository must not include personal memory, real tasks, runtime logs, Markdown records, event journals, exports, `.env.local`, private documents, screenshots with real data, or credentials.
 
 ## Versioning
 

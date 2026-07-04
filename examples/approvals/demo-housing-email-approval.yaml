@@ -1,4 +1,4 @@
-id: appr_example_munich_email
+id: appr_example_demo_housing_email
 task_id: task_example_demo_housing_search
 action_type: send_message
 title: Send demo availability request

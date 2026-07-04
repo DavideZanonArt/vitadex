@@ -7,9 +7,9 @@ from vitadex.services.planning_service import PlanningService
 def test_housing_task_plan_and_execute_dry_run(conn, memory, tasks):
     task = tasks.create(
         TaskRecord(
-            title="Find a 6-month rental in Munich",
+            title="Find a 6-month rental in Demo City",
             area="home",
-            goal="Find real options in Munich",
+            goal="Find real options in Demo City",
         )
     )
     service = PlanningService(conn, memory, tasks)

@@ -68,9 +68,9 @@ def test_cost_report_aggregates_usage_logs(conn):
 
 def test_optimizer_suggests_skill_extraction_for_repeated_prompts():
     logs = [
-        UsageLog(task_id="task_1", prompt_fingerprint="housing_munich"),
-        UsageLog(task_id="task_1", prompt_fingerprint="housing_munich"),
-        UsageLog(task_id="task_1", prompt_fingerprint="housing_munich"),
+        UsageLog(task_id="task_1", prompt_fingerprint="housing_demo_city"),
+        UsageLog(task_id="task_1", prompt_fingerprint="housing_demo_city"),
+        UsageLog(task_id="task_1", prompt_fingerprint="housing_demo_city"),
     ]
 
     decision = CostOptimizer().optimize(budget_for_profile("task_1", "normal"), logs)

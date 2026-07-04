@@ -201,9 +201,15 @@ For core terms, see `docs/glossary.md`.
 ## Development
 
 ```bash
-pytest
 ruff check .
-mypy vitadex
+pytest
+mypy --no-incremental --no-sqlite-cache vitadex
+vitadex records validate
+vitadex doctor
+cd dashboard-web
+npm test -- --run
+npm run lint
+npm run build
 ```
 
 To add a skill:

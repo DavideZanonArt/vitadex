@@ -80,7 +80,7 @@ class AgentIntakeService:
         normalized = message.strip()
         lower = normalized.lower()
         area = "private_projects"
-        if any(term in lower for term in ["munich", "rental", "house", "apartment", "stay"]):
+        if any(term in lower for term in ["rental", "house", "apartment", "housing", "temporary stay"]):
             area = "home"
         elif any(term in lower for term in ["travel", "hotel", "flight", "train"]):
             area = "travel"
@@ -99,7 +99,7 @@ class AgentIntakeService:
 
         missing_info = ["maximum budget", "exact dates", "recipients to contact"]
         if area == "home":
-            missing_info.extend(["number of people", "Wi-Fi and parking requirements"])
+            missing_info.extend(["number of occupants", "connectivity and accessibility requirements"])
 
         return {
             "title": self._title_from_message(normalized),

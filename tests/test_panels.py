@@ -24,12 +24,12 @@ def test_panel_created_from_task(conn, tasks, root):
 
 
 def test_dashboard_panel_includes_approvals_and_followups(conn, tasks, root):
-    task = tasks.create(TaskRecord(title="Munich housing", area="home", goal="Find a home", status="active"))
+    task = tasks.create(TaskRecord(title="Demo City housing", area="home", goal="Find a home", status="active"))
     ApprovalService(conn).create(
         ApprovalRecord(task_id=task.id, action_type="send_message", title="Send email", description="Draft")
     )
     FollowupService(conn).create(
-        FollowupRecord(task_id=task.id, title="Follow-up landlord", due_date="2026-06-24", trigger_condition="no reply", action="draft")
+        FollowupRecord(task_id=task.id, title="Follow-up listing contact", due_date="2026-06-24", trigger_condition="no reply", action="draft")
     )
 
     panel = PanelService(conn, root).dashboard()

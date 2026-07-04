@@ -52,7 +52,7 @@ def test_forbidden_action_blocked_because_of_constitution():
 
 def test_planner_cites_constitution_for_risky_actions(conn, memory, tasks):
     task = tasks.create(
-        TaskRecord(title="Find a 6-month rental in Munich", area="home", goal="Find a home")
+        TaskRecord(title="Find a 6-month rental in Demo City", area="home", goal="Find a home")
     )
     plan = PlanningService(conn, memory, tasks).create_plan(task.id)
     assert any("CONSTITUTION.md §5" in risk for risk in plan.risks)
