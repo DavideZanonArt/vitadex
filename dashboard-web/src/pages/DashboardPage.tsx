@@ -37,7 +37,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <p className="max-w-xs text-sm leading-6 text-black/45">
-            {snapshot?.health.workspaceRoot ? 'Workspace locale connesso' : 'Waiting for the local workspace'}
+            {snapshot?.health.workspace === 'connected' ? 'Workspace locale connesso' : 'Waiting for the local workspace'}
           </p>
         </div>
       </section>
