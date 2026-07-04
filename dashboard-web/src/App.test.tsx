@@ -23,7 +23,7 @@ const mockedStore = {
     health: {
       mode: 'read_only' as const,
       realtime: 'connected' as const,
-      source: 'local_sqlite' as const,
+      source: 'local_markdown' as const,
       workspaceRoot: '/tmp/vitadex-state/workspace',
     },
   },

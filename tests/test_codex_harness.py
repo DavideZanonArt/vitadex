@@ -78,7 +78,7 @@ def test_codex_cli_commands(tmp_path: Path):
     runner = CliRunner()
     env = {
         "VITADEX_ROOT": str(tmp_path),
-        "VITADEX_DB_PATH": str(tmp_path / "data" / "vitadex.sqlite"),
+        "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
         "VITADEX_IGNORE_CONSTITUTION": "true",
     }
     created = runner.invoke(

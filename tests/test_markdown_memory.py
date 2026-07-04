@@ -18,7 +18,7 @@ def test_markdown_export_works(memory, root):
     assert "I prefer reliable Wi-Fi" in path.read_text(encoding="utf-8")
 
 
-def test_sqlite_memory_remains_source_of_truth(memory):
+def test_markdown_memory_remains_source_of_truth(memory):
     record = memory.add(
         MemoryRecord(
             text="Maximum budget to confirm before sending requests.",
@@ -30,7 +30,7 @@ def test_sqlite_memory_remains_source_of_truth(memory):
     diff = memory.diff()
 
     assert memory.search("Maximum budget")[0].id == record.id
-    assert diff["sqlite_records"] == 1
+    assert diff["record_files"] == 1
 
 
 def test_inferred_memories_require_review(memory):

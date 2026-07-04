@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-import sqlite3
 from typing import Any
 
-from vitadex.core.db import upsert
+from vitadex.core.db import MarkdownDB, upsert
 from vitadex.core.ids import new_id
 from vitadex.core.time import now_iso
 
 
 def audit(
-    conn: sqlite3.Connection,
+    conn: MarkdownDB,
     event_type: str,
     summary: str,
     *,

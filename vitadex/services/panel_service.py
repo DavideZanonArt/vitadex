@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
-from vitadex.core.db import get, list_rows, upsert
+from vitadex.core.db import MarkdownDB, get, list_rows, upsert
 from vitadex.core.logging import audit
 from vitadex.core.time import now_iso
 from vitadex.panels.base import Panel
@@ -16,7 +15,7 @@ from vitadex.services.task_service import TaskService
 
 
 class PanelService:
-    def __init__(self, conn: sqlite3.Connection, root: Path, *, workspace_dir: Path | None = None):
+    def __init__(self, conn: MarkdownDB, root: Path, *, workspace_dir: Path | None = None):
         self.conn = conn
         self.root = root
         self.workspace_dir = workspace_dir or (root / "workspace")

@@ -20,20 +20,20 @@ from vitadex.web.app import create_web_app
 
 def _client(
     tmp_path: Path,
-    db_path: Path,
+    records_dir: Path,
     *,
     access_token: str = "test-token",
     state_root: Path | None = None,
 ) -> TestClient:
     client = TestClient(
-        create_web_app(root=tmp_path, state_root=state_root, db_path=db_path, access_token=access_token)
+        create_web_app(root=tmp_path, state_root=state_root, records_dir=records_dir, access_token=access_token)
     )
     client.cookies.set("vitadex_session", access_token)
     return client
 
 
-def _seed_dashboard(root: Path, db_path: Path) -> None:
-    conn = connect(db_path)
+def _seed_dashboard(root: Path, records_dir: Path) -> None:
+    conn = connect(records_dir)
     init_db(conn)
     task = TaskRecord(
         title="Organize rental documents",
@@ -103,9 +103,9 @@ def _write_knowledge_fixtures(root: Path, state_root: Path) -> None:
 
 
 def test_dashboard_snapshot_exposes_summary(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     response = client.get("/api/dashboard/snapshot")
 
@@ -120,9 +120,9 @@ def test_dashboard_snapshot_exposes_summary(tmp_path: Path) -> None:
 
 
 def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     response = client.get("/api/operations", params={"kind": "approval", "search": "landlord"})
 
@@ -134,9 +134,9 @@ def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:
 
 
 def test_entity_returns_rendered_panel_detail(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
     operations_response = client.get("/api/operations", params={"kind": "panel"})
     panel_id = operations_response.json()["items"][0]["id"]
 
@@ -150,9 +150,9 @@ def test_entity_returns_rendered_panel_detail(tmp_path: Path) -> None:
 
 
 def test_stream_emits_initial_health_and_snapshot(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     with client.stream("GET", "/api/stream", params={"once": "true"}) as response:
         chunks: list[str] = []
@@ -170,9 +170,9 @@ def test_stream_emits_initial_health_and_snapshot(tmp_path: Path) -> None:
 
 
 def test_operations_status_filter_orders_by_updated_at_and_honors_limit(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    conn = connect(db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    conn = connect(records_dir)
     TaskService(conn).create(
         TaskRecord(
             title="Wait for bank confirmation",
@@ -194,7 +194,7 @@ def test_operations_status_filter_orders_by_updated_at_and_honors_limit(tmp_path
         )
     )
     conn.close()
-    client = _client(tmp_path, db_path)
+    client = _client(tmp_path, records_dir)
 
     limited = client.get("/api/operations", params={"kind": "task", "status": "waiting", "limit": 1})
     full = client.get("/api/operations", params={"kind": "task", "status": "waiting", "limit": 2})
@@ -209,11 +209,11 @@ def test_operations_status_filter_orders_by_updated_at_and_honors_limit(tmp_path
 
 
 def test_knowledge_snapshot_returns_public_and_personal_sections(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
+    records_dir = tmp_path / "records"
     state_root = tmp_path / "state"
-    _seed_dashboard(tmp_path, db_path)
+    _seed_dashboard(tmp_path, records_dir)
     _write_knowledge_fixtures(tmp_path, state_root)
-    client = _client(tmp_path, db_path, state_root=state_root)
+    client = _client(tmp_path, records_dir, state_root=state_root)
 
     response = client.get("/api/knowledge/snapshot")
 
@@ -228,11 +228,11 @@ def test_knowledge_snapshot_returns_public_and_personal_sections(tmp_path: Path)
 
 
 def test_knowledge_items_filter_by_scope_source_and_search(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
+    records_dir = tmp_path / "records"
     state_root = tmp_path / "state"
-    _seed_dashboard(tmp_path, db_path)
+    _seed_dashboard(tmp_path, records_dir)
     _write_knowledge_fixtures(tmp_path, state_root)
-    client = _client(tmp_path, db_path, state_root=state_root)
+    client = _client(tmp_path, records_dir, state_root=state_root)
 
     response = client.get(
         "/api/knowledge/items",
@@ -248,11 +248,11 @@ def test_knowledge_items_filter_by_scope_source_and_search(tmp_path: Path) -> No
 
 
 def test_knowledge_items_orders_recent_workspace_files(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
+    records_dir = tmp_path / "records"
     state_root = tmp_path / "state"
-    _seed_dashboard(tmp_path, db_path)
+    _seed_dashboard(tmp_path, records_dir)
     _write_knowledge_fixtures(tmp_path, state_root)
-    client = _client(tmp_path, db_path, state_root=state_root)
+    client = _client(tmp_path, records_dir, state_root=state_root)
 
     response = client.get("/api/knowledge/items", params={"source": "workspace", "limit": 2})
 
@@ -261,11 +261,11 @@ def test_knowledge_items_orders_recent_workspace_files(tmp_path: Path) -> None:
 
 
 def test_knowledge_snapshot_degrades_when_personal_roots_are_missing(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
+    records_dir = tmp_path / "records"
     state_root = tmp_path / "missing-state"
-    _seed_dashboard(tmp_path, db_path)
+    _seed_dashboard(tmp_path, records_dir)
     (tmp_path / "README.md").write_text("# Public README\n\nMain repo entrypoint.\n", encoding="utf-8")
-    client = _client(tmp_path, db_path, state_root=state_root)
+    client = _client(tmp_path, records_dir, state_root=state_root)
 
     response = client.get("/api/knowledge/snapshot")
 
@@ -278,11 +278,11 @@ def test_knowledge_snapshot_degrades_when_personal_roots_are_missing(tmp_path: P
 
 
 def test_knowledge_content_returns_preview_for_allowed_item(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
+    records_dir = tmp_path / "records"
     state_root = tmp_path / "state"
-    _seed_dashboard(tmp_path, db_path)
+    _seed_dashboard(tmp_path, records_dir)
     _write_knowledge_fixtures(tmp_path, state_root)
-    client = _client(tmp_path, db_path, state_root=state_root)
+    client = _client(tmp_path, records_dir, state_root=state_root)
     items = client.get("/api/knowledge/items", params={"scope": "public", "search": "architecture"}).json()["items"]
     item_id = items[0]["id"]
 
@@ -296,9 +296,9 @@ def test_knowledge_content_returns_preview_for_allowed_item(tmp_path: Path) -> N
 
 
 def test_knowledge_content_rejects_unknown_item_identifier(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     malformed = client.get("/api/knowledge/content", params={"item_id": "../../secrets.txt"})
     missing = client.get("/api/knowledge/content", params={"item_id": "kh_missing"})
@@ -307,24 +307,24 @@ def test_knowledge_content_rejects_unknown_item_identifier(tmp_path: Path) -> No
     assert missing.status_code == 404
 
 
-def test_create_web_app_uses_db_under_state_root_override_when_db_path_is_omitted(tmp_path: Path) -> None:
+def test_create_web_app_uses_records_under_state_root_override_when_records_dir_is_omitted(tmp_path: Path) -> None:
     state_root = tmp_path / "state-override"
-    expected_db_path = state_root / "data" / "vitadex.sqlite"
-    default_db_path = tmp_path / "data" / "vitadex.sqlite"
+    expected_records_dir = state_root / "records"
+    default_records_dir = tmp_path / "records"
     client = TestClient(create_web_app(root=tmp_path, state_root=state_root, access_token="test-token"))
     client.cookies.set("vitadex_session", "test-token")
 
     response = client.get("/api/dashboard/snapshot")
 
     assert response.status_code == 200
-    assert expected_db_path.exists()
-    assert not default_db_path.exists()
+    assert expected_records_dir.exists()
+    assert not default_records_dir.exists()
 
 
 def test_api_requires_authentication(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = TestClient(create_web_app(root=tmp_path, db_path=db_path, access_token="test-token"))
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = TestClient(create_web_app(root=tmp_path, records_dir=records_dir, access_token="test-token"))
 
     snapshot_response = client.get("/api/dashboard/snapshot")
     knowledge_response = client.get("/api/knowledge/snapshot")
@@ -334,9 +334,9 @@ def test_api_requires_authentication(tmp_path: Path) -> None:
 
 
 def test_archive_logs_endpoint_is_not_exposed(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     response = client.get("/api/archive/logs", params={"limit": 10})
 
@@ -344,9 +344,9 @@ def test_archive_logs_endpoint_is_not_exposed(tmp_path: Path) -> None:
 
 
 def test_panels_endpoint_is_not_exposed(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     response = client.get("/api/panels", params={"limit": 10})
 
@@ -354,9 +354,9 @@ def test_panels_endpoint_is_not_exposed(tmp_path: Path) -> None:
 
 
 def test_log_entity_redacts_payload_and_preserves_risk_level(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    conn = connect(db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    conn = connect(records_dir)
     critical_log = AuditService(conn).record(
         "approval.blocked",
         "Send blocked for final review",
@@ -364,7 +364,7 @@ def test_log_entity_redacts_payload_and_preserves_risk_level(tmp_path: Path) -> 
         risk_level="critical",
     )
     conn.close()
-    client = _client(tmp_path, db_path)
+    client = _client(tmp_path, records_dir)
 
     entity_response = client.get(f"/api/entities/log/{critical_log['id']}")
 
@@ -375,13 +375,13 @@ def test_log_entity_redacts_payload_and_preserves_risk_level(tmp_path: Path) -> 
 
 
 def test_health_signature_changes_when_snapshot_changes(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
-    client = _client(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
 
     first_signature = client.get("/api/health").json()["signature"]
 
-    conn = connect(db_path)
+    conn = connect(records_dir)
     TaskService(conn).create(
         TaskRecord(
             title="New urgent reminder",
@@ -400,12 +400,12 @@ def test_health_signature_changes_when_snapshot_changes(tmp_path: Path) -> None:
 
 
 def test_root_bootstrap_sets_session_cookie_from_access_token(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "vitadex.sqlite"
-    _seed_dashboard(tmp_path, db_path)
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
     dist = tmp_path / "dashboard-web" / "dist"
     dist.mkdir(parents=True)
     (dist / "index.html").write_text("INDEX", encoding="utf-8")
-    client = TestClient(create_web_app(root=tmp_path, db_path=db_path, access_token="test-token"))
+    client = TestClient(create_web_app(root=tmp_path, records_dir=records_dir, access_token="test-token"))
 
     response = client.get("/?access_token=test-token", follow_redirects=False)
 

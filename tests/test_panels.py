@@ -56,7 +56,7 @@ def test_local_serve_command_can_initialize(tmp_path: Path):
         ["serve"],
         env={
             "VITADEX_ROOT": str(tmp_path),
-            "VITADEX_DB_PATH": str(tmp_path / "data" / "vitadex.sqlite"),
+            "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
             "VITADEX_IGNORE_CONSTITUTION": "true",
         },
     )

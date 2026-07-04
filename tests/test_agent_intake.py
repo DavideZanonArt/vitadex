@@ -43,7 +43,7 @@ def test_agent_intake_cli_outputs_markdown_and_json(tmp_path):
     runner = CliRunner()
     env = {
         "VITADEX_ROOT": str(tmp_path),
-        "VITADEX_DB_PATH": str(tmp_path / "data" / "vitadex.sqlite"),
+        "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
         "VITADEX_SAFE_MODE": "true",
         "VITADEX_IGNORE_CONSTITUTION": "true",
     }

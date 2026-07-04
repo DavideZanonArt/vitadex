@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from vitadex.core.db import MarkdownDB
 from vitadex.panels.base import Panel
 from vitadex.panels.renderer import PanelRenderer
 from vitadex.services.approval_service import ApprovalService
@@ -19,10 +19,10 @@ EntityKind = Literal["task", "approval", "followup", "panel", "log"]
 
 
 class PrivateOpsReadModel:
-    def __init__(self, conn: sqlite3.Connection, root: Path, db_path: Path):
+    def __init__(self, conn: MarkdownDB, root: Path, records_dir: Path):
         self.conn = conn
         self.root = root
-        self.db_path = db_path
+        self.records_dir = records_dir
         self.tasks = TaskService(conn)
         self.approvals = ApprovalService(conn)
         self.followups = FollowupService(conn)
@@ -57,7 +57,7 @@ class PrivateOpsReadModel:
             "health": {
                 "mode": "read_only",
                 "realtime": "polling",
-                "source": "local_sqlite",
+                "source": "local_markdown",
                 "workspaceRoot": str(self.root),
             },
         }
@@ -284,5 +284,5 @@ class PrivateOpsReadModel:
         return max(timestamps, default=self._fallback_timestamp())
 
     def _fallback_timestamp(self) -> str:
-        target = self.db_path if self.db_path.exists() else self.root
+        target = self.records_dir if self.records_dir.exists() else self.root
         return datetime.fromtimestamp(target.stat().st_mtime, tz=UTC).isoformat()

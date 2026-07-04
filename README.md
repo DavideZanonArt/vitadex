@@ -5,11 +5,11 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-VitaDex is a local-first personal OS for Codex.
+VitaDex is a Markdown-first personal OS for Codex.
 
 It gives Codex durable local context: memory, tasks, approvals, workflows, documents, decisions, and follow-ups in one private filesystem-native runtime.
 
-Codex should not wake up stateless every session. VitaDex keeps the operating state around your work while the open-source repository stays clean and publishable.
+Codex should not wake up stateless every session. VitaDex keeps human-readable Markdown around your work, including memory files and structured Markdown records for tasks, approvals, follow-ups, panels, and logs.
 
 The public repository contains the product core. Your real memory, logs, user-specific configuration, and local runtime data stay outside version control.
 
@@ -27,7 +27,7 @@ vitadex web
 ## Features
 
 - Operational tasks with status, goal, constraints, assumptions, and next actions.
-- Structured memory with review workflows, sensitivity levels, and local search.
+- Markdown memory with review workflows, sensitivity levels, and rebuildable local record files.
 - Approval queue for all external actions.
 - Persistent follow-ups and audit logs.
 - Generic asset tracking for renewals such as domains, subscriptions, licenses, contracts, and warranties.
@@ -74,14 +74,14 @@ The public repository must not contain personal data. Always use an untracked lo
 cp .env.example .env.local
 ```
 
-Configure at least these local paths:
+Configure these local paths:
 
 - `VITADEX_STATE_ROOT`
 - `VITADEX_DATA_DIR`
 - `VITADEX_MEMORY_DIR`
 - `VITADEX_LOG_DIR`
 - `VITADEX_WORKSPACE_DIR`
-- `VITADEX_DB_PATH`
+- `VITADEX_RECORDS_DIR` for local Markdown records
 
 Recommended example:
 
@@ -91,10 +91,10 @@ VITADEX_DATA_DIR=~/.vitadex/data
 VITADEX_MEMORY_DIR=~/.vitadex/memory
 VITADEX_LOG_DIR=~/.vitadex/logs
 VITADEX_WORKSPACE_DIR=~/.vitadex/workspace
-VITADEX_DB_PATH=~/.vitadex/data/vitadex.sqlite
+VITADEX_RECORDS_DIR=~/.vitadex/records
 ```
 
-Do not commit `.env.local`. The same rule applies to `memory/`, `housing/`, `workspace/`, `logs/`, the SQLite database, and any file containing personal content.
+Do not commit `.env.local`. The same rule applies to `memory/`, `housing/`, `workspace/`, `logs/`, the Markdown records, and any file containing personal content.
 
 ## Public vs Local
 
@@ -105,10 +105,22 @@ GitHub repository
   code, tests, docs, config, anonymous examples
 
 Local runtime
-  .env.local, memory, real tasks, logs, workspace, SQLite database
+  .env.local, Markdown memory, real tasks, logs, workspace, Markdown records
 ```
 
 The public core can be published, forked, tested, and reviewed. The local runtime is where user-specific context lives. Do not copy data from the local runtime into pull requests, examples, issues, fixtures, screenshots, or docs.
+
+## Markdown-First Storage
+
+VitaDex treats local Markdown files as the inspectable user-owned layer. Memory lives in curated Markdown files. Operational state lives in one Markdown file per record under `VITADEX_RECORDS_DIR`.
+
+You can rebuild memory record files from Markdown:
+
+```bash
+vitadex records rebuild-memory
+```
+
+If the records directory is deleted, `vitadex init` recreates the structure. Markdown memory remains the file surface you can inspect, edit, diff, and back up with normal filesystem tools. See `docs/storage.md` for the current storage contract.
 
 ## Quickstart
 
@@ -142,7 +154,7 @@ Safe mode is enabled by default:
 The intended structure is:
 
 - `public repo`: code, tests, documentation, anonymized examples, base configuration
-- `local instance`: user profile, real memory, real tasks, runtime outputs, local overrides
+- `local instance`: user profile, real Markdown memory, real tasks, runtime outputs, local Markdown records, local overrides
 - `Codex`: attached to the local instance, not to published data
 
 ## Main Structure
@@ -178,6 +190,7 @@ The harness is intentionally conservative in the public release: default behavio
 
 See `docs/future-openclaw-integration.md` and `vitadex/integrations/codex_harness/README.md`.
 For the canonical local workflow, see `docs/codex-local-workflow.md`.
+For storage details, see `docs/storage.md`.
 For core terms, see `docs/glossary.md`.
 
 ## Development

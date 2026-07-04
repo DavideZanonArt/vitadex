@@ -1,37 +1,35 @@
 from __future__ import annotations
 
 import builtins
-import sqlite3
 from pathlib import Path
 
-from vitadex.core.db import get, list_rows, upsert
+from vitadex.core.db import MarkdownDB, clear, get, list_rows, upsert
 from vitadex.core.logging import audit
 from vitadex.core.time import now_iso
 from vitadex.memory.compaction import compact_records, find_duplicates
 from vitadex.memory.exporter import export_markdown
 from vitadex.memory.importer import import_markdown_file
-from vitadex.memory.markdown_store import MarkdownMemoryStore
+from vitadex.memory.markdown_store import MEMORY_FILES, MarkdownMemoryStore
+from vitadex.memory.record_store import RecordMemoryStore
 from vitadex.memory.reflection import (
     low_confidence_needing_review,
     reflection_summary,
     stale_records,
 )
 from vitadex.memory.search import external_safe
-from vitadex.memory.sqlite_store import SQLiteMemoryStore
 from vitadex.models.memory import MemoryRecord
 
 
 class MemoryService:
-    def __init__(self, conn: sqlite3.Connection, root: Path, *, memory_dir: Path | None = None):
+    def __init__(self, conn: MarkdownDB, root: Path, *, memory_dir: Path | None = None):
         self.conn = conn
         self.root = root
         self.memory_dir = memory_dir or (root / "memory")
-        self.sqlite = SQLiteMemoryStore(conn)
+        self.records = RecordMemoryStore(conn)
         self.markdown = MarkdownMemoryStore(self.memory_dir)
 
     def add(self, record: MemoryRecord) -> MemoryRecord:
-        self.sqlite.save(record)
-        self._index(record)
+        self.records.save(record)
         self.markdown.append_record(record)
         audit(
             self.conn,
@@ -49,22 +47,10 @@ class MemoryService:
         query = query.strip()
         if not query:
             return self.list()
-        try:
-            rows = self.conn.execute(
-                "SELECT id FROM memory_fts WHERE memory_fts MATCH ? LIMIT 20",
-                (query.replace('"', ""),),
-            ).fetchall()
-            ids = [row["id"] for row in rows]
-        except sqlite3.OperationalError:
-            ids = []
-        records = self.list()
-        if ids:
-            by_id = {r.id: r for r in records}
-            return [by_id[i] for i in ids if i in by_id]
         needle = query.lower()
         return [
             r
-            for r in records
+            for r in self.list()
             if needle in r.text.lower()
             or needle in r.area.lower()
             or any(needle in tag.lower() for tag in r.tags)
@@ -119,12 +105,34 @@ class MemoryService:
             self.add(record)
         return records
 
+    def rebuild_records_from_markdown(self) -> builtins.list[MemoryRecord]:
+        self.markdown.ensure_files()
+        clear(self.conn, "memory")
+
+        records: builtins.list[MemoryRecord] = []
+        seen: set[str] = set()
+        for area, filename in MEMORY_FILES.items():
+            path = self.memory_dir / filename
+            for record in import_markdown_file(path, area=area):
+                if record.id in seen:
+                    continue
+                seen.add(record.id)
+                self.records.save(record)
+                records.append(record)
+        audit(
+            self.conn,
+            "memory.records_rebuilt",
+            "Memory record files rebuilt from Markdown",
+            payload={"records": len(records), "memory_dir": str(self.memory_dir)},
+        )
+        return records
+
     def diff(self) -> dict[str, object]:
         records = self.list(active_only=False)
         markdown = self.markdown.read_all()
         markdown_text = "\n".join(markdown.values())
         missing = [record.id for record in records if record.id not in markdown_text]
-        return {"sqlite_records": len(records), "markdown_files": len(markdown), "missing_in_markdown": missing}
+        return {"record_files": len(records), "markdown_files": len(markdown), "missing_in_markdown": missing}
 
     def stale(self) -> builtins.list[MemoryRecord]:
         return stale_records(self.list(active_only=False))
@@ -147,11 +155,3 @@ class MemoryService:
             review_status="needs_review",
         )
         return self.add(record)
-
-    def _index(self, record: MemoryRecord) -> None:
-        self.conn.execute("DELETE FROM memory_fts WHERE id = ?", (record.id,))
-        self.conn.execute(
-            "INSERT INTO memory_fts (id, text, area, type, tags) VALUES (?, ?, ?, ?, ?)",
-            (record.id, record.text, record.area, record.type, " ".join(record.tags)),
-        )
-        self.conn.commit()

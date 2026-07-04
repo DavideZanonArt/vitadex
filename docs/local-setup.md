@@ -1,6 +1,6 @@
 # Local Setup
 
-`vitadex` separates the public core from local runtime data.
+`vitadex` separates the public core from local runtime data. The local runtime is Markdown-first for user-owned context and uses structured Markdown records for operational state.
 
 ## 1. Create the environment
 
@@ -26,7 +26,7 @@ VITADEX_DATA_DIR=~/.vitadex/data
 VITADEX_MEMORY_DIR=~/.vitadex/memory
 VITADEX_LOG_DIR=~/.vitadex/logs
 VITADEX_WORKSPACE_DIR=~/.vitadex/workspace
-VITADEX_DB_PATH=~/.vitadex/data/vitadex.sqlite
+VITADEX_RECORDS_DIR=~/.vitadex/records
 ```
 
 ## 4. Initialize the runtime
@@ -36,13 +36,19 @@ VITADEX_DB_PATH=~/.vitadex/data/vitadex.sqlite
 vitadex init
 ```
 
+`vitadex init` creates the Markdown memory files and the local Markdown record folders. If you need to rebuild memory records from the Markdown files:
+
+```bash
+vitadex records rebuild-memory
+```
+
 ## 5. Optional local overlay
 
 For untracked local rules or customizations you can use:
 
 - `CONSTITUTION.local.md`
 - `.env.local`
-- directory runtime sotto `VITADEX_STATE_ROOT`
+- runtime directories under `VITADEX_STATE_ROOT`
 
 These files must not be committed.
 

@@ -90,4 +90,4 @@ Do not use real memory, real tasks, secrets, or sensitive local paths while prep
 
 ## Resetting the Demo
 
-The demo writes to the configured local runtime. To start fresh, point `VITADEX_STATE_ROOT` and `VITADEX_DB_PATH` at a new temporary directory, or remove the local demo runtime after confirming it contains no personal data.
+The demo writes to the configured local runtime. To start fresh, point `VITADEX_STATE_ROOT` and `VITADEX_RECORDS_DIR` at a new temporary directory, or remove the local demo runtime after confirming it contains no personal data.

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import sqlite3
 from typing import Any
 
+from vitadex.core.db import MarkdownDB
 from vitadex.core.logging import audit
 from vitadex.models.action import ActionRequest
 from vitadex.permissions.policy import APPROVAL_REQUIRED_ACTIONS
@@ -11,7 +11,7 @@ from vitadex.tools.base import ApprovalToken, Tool
 
 
 class ActionGateway:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: MarkdownDB):
         self.conn = conn
         self.approvals = ApprovalService(conn)
 

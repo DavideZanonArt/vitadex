@@ -26,11 +26,11 @@ Run these checks before publishing:
 
 ```bash
 git status --short
-git ls-files | rg '(^|/)(memory|housing|workspace|logs|.*\.db|.*\.sqlite|\.env\.local)$'
+git ls-files | rg '(^|/)(memory|housing|workspace|logs|records|\.env\.local)$'
 detect-secrets scan --baseline .secrets.baseline
 ```
 
-The repository must not include personal memory, real tasks, runtime logs, SQLite databases, `.env.local`, private documents, screenshots with real data, or credentials.
+The repository must not include personal memory, real tasks, runtime logs, Markdown records, `.env.local`, private documents, screenshots with real data, or credentials.
 
 ## Versioning
 

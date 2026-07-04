@@ -1,16 +1,15 @@
 from __future__ import annotations
 
-import sqlite3
 from collections import Counter
 
-from vitadex.core.db import list_rows, upsert
+from vitadex.core.db import MarkdownDB, list_rows, upsert
 from vitadex.core.logging import audit
 from vitadex.core.time import now_iso
 from vitadex.costs.budget import UsageLog
 
 
 class UsageLogService:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: MarkdownDB):
         self.conn = conn
 
     def record(self, log: UsageLog) -> UsageLog:

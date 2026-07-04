@@ -21,7 +21,7 @@
 - use only `.env.local`
 - use only `CONSTITUTION.local.md`
 - keep `VITADEX_STATE_ROOT` outside the repository
-- do not commit memory, the database, logs, or workspace files
+- do not commit memory, the records, logs, or workspace files
 
 ## Release
 

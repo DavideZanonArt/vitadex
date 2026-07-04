@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import re
-import sqlite3
 from typing import Any
 
+from vitadex.core.db import MarkdownDB
 from vitadex.core.logging import audit
 from vitadex.models.plan import PlanRecord
 from vitadex.models.task import TaskRecord
@@ -16,7 +16,7 @@ from vitadex.services.task_service import TaskService
 
 
 class AgentIntakeService:
-    def __init__(self, conn: sqlite3.Connection, memory: MemoryService, tasks: TaskService):
+    def __init__(self, conn: MarkdownDB, memory: MemoryService, tasks: TaskService):
         self.conn = conn
         self.memory = memory
         self.tasks = tasks

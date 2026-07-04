@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-import sqlite3
-
-from vitadex.core.db import get, list_rows, upsert
+from vitadex.core.db import MarkdownDB, get, list_rows, upsert
 from vitadex.core.logging import audit
 from vitadex.core.time import now_iso
 from vitadex.models.approval import ApprovalRecord
 
 
 class ApprovalService:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: MarkdownDB):
         self.conn = conn
 
     def create(self, approval: ApprovalRecord) -> ApprovalRecord:

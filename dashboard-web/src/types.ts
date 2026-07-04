@@ -37,7 +37,7 @@ export type DashboardSnapshot = {
   health: {
     mode: 'read_only'
     realtime: 'connected' | 'degraded' | 'polling'
-    source: 'local_sqlite'
+    source: 'local_markdown'
     workspaceRoot: string
   }
 }

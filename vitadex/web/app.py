@@ -2,7 +2,6 @@ from __future__ import annotations
 
 # ruff: noqa: B008
 import secrets
-import sqlite3
 from collections.abc import AsyncIterator, Generator
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 from vitadex.core.config import Settings, get_settings
-from vitadex.core.db import connect, init_db
+from vitadex.core.db import MarkdownDB, connect, init_db
 from vitadex.web.knowledge import KnowledgeIndex, KnowledgeScope, KnowledgeSource
 from vitadex.web.read_model import EntityKind, PrivateOpsReadModel
 from vitadex.web.stream import stream_dashboard
@@ -23,10 +22,10 @@ def create_web_app(
     *,
     root: Path | None = None,
     state_root: Path | None = None,
-    db_path: Path | None = None,
+    records_dir: Path | None = None,
     access_token: str | None = None,
 ) -> FastAPI:
-    settings = _resolve_settings(root=root, state_root=state_root, db_path=db_path)
+    settings = _resolve_settings(root=root, state_root=state_root, records_dir=records_dir)
     session_token = access_token or secrets.token_urlsafe(32)
     app = FastAPI(
         title="VitaDex Dashboard API",
@@ -36,16 +35,16 @@ def create_web_app(
     )
     app.state.access_token = session_token
 
-    def get_conn() -> Generator[sqlite3.Connection, None, None]:
-        conn = connect(settings.db_path)
+    def get_conn() -> Generator[MarkdownDB, None, None]:
+        conn = connect(settings.records_dir)
         init_db(conn)
         try:
             yield conn
         finally:
             conn.close()
 
-    def get_read_model(conn: sqlite3.Connection = Depends(get_conn)) -> PrivateOpsReadModel:
-        return PrivateOpsReadModel(conn, settings.state_root, settings.db_path)
+    def get_read_model(conn: MarkdownDB = Depends(get_conn)) -> PrivateOpsReadModel:
+        return PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
 
     def get_knowledge_index() -> KnowledgeIndex:
         return KnowledgeIndex(
@@ -105,10 +104,10 @@ def create_web_app(
     @app.get("/api/stream", dependencies=[Depends(require_web_access)])
     async def stream(once: bool = Query(default=False)) -> StreamingResponse:
         async def event_stream() -> AsyncIterator[str]:
-            conn = connect(settings.db_path)
+            conn = connect(settings.records_dir)
             init_db(conn)
             try:
-                read_model = PrivateOpsReadModel(conn, settings.state_root, settings.db_path)
+                read_model = PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
                 async for chunk in stream_dashboard(read_model, once=once):
                     yield chunk
             finally:
@@ -163,15 +162,15 @@ def create_web_app(
     return app
 
 
-def _resolve_settings(*, root: Path | None, state_root: Path | None, db_path: Path | None) -> Settings:
+def _resolve_settings(*, root: Path | None, state_root: Path | None, records_dir: Path | None) -> Settings:
     settings = get_settings(root)
     effective_state_root = state_root.resolve() if state_root is not None else settings.state_root
     data_dir = effective_state_root / settings.data_dir.name
     logs_dir = effective_state_root / settings.logs_dir.name
     memory_dir = effective_state_root / settings.memory_dir.name
     workspace_dir = effective_state_root / settings.workspace_dir.name
-    effective_db_path = (data_dir / settings.db_path.name) if db_path is None else db_path.resolve()
-    if db_path is None:
+    effective_records_dir = (effective_state_root / settings.records_dir.name) if records_dir is None else records_dir.resolve()
+    if records_dir is None:
         return Settings(
             root=settings.root,
             state_root=effective_state_root,
@@ -179,7 +178,7 @@ def _resolve_settings(*, root: Path | None, state_root: Path | None, db_path: Pa
             logs_dir=logs_dir,
             memory_dir=memory_dir,
             workspace_dir=workspace_dir,
-            db_path=effective_db_path,
+            records_dir=effective_records_dir,
             safe_mode=settings.safe_mode,
             language=settings.language,
             allowed_root=settings.allowed_root,
@@ -191,7 +190,7 @@ def _resolve_settings(*, root: Path | None, state_root: Path | None, db_path: Pa
         logs_dir=logs_dir,
         memory_dir=memory_dir,
         workspace_dir=workspace_dir,
-        db_path=effective_db_path,
+        records_dir=effective_records_dir,
         safe_mode=settings.safe_mode,
         language=settings.language,
         allowed_root=settings.allowed_root,

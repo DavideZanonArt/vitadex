@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import sqlite3
-
-from vitadex.core.db import get, list_rows, upsert
+from vitadex.core.db import MarkdownDB, get, list_rows, upsert
 from vitadex.models.memory import MemoryRecord
 
 
-class SQLiteMemoryStore:
-    def __init__(self, conn: sqlite3.Connection):
+class RecordMemoryStore:
+    def __init__(self, conn: MarkdownDB):
         self.conn = conn
 
     def save(self, record: MemoryRecord) -> MemoryRecord:

@@ -14,7 +14,7 @@ def _invoke(runner: CliRunner, root: Path, args: list[str]):
         args,
         env={
             "VITADEX_ROOT": str(root),
-            "VITADEX_DB_PATH": str(root / "data" / "vitadex.sqlite"),
+            "VITADEX_RECORDS_DIR": str(root / "records"),
             "VITADEX_SAFE_MODE": "true",
             "VITADEX_IGNORE_CONSTITUTION": "true",
         },
@@ -28,6 +28,7 @@ def test_cli_main_private_ops_workflow(tmp_path):
     root = tmp_path
 
     assert "Safe mode enabled" in _invoke(runner, root, ["init"]).output
+    assert "Markdown memory" in _invoke(runner, root, ["init"]).output
 
     memory_output = _invoke(
         runner,
@@ -48,6 +49,7 @@ def test_cli_main_private_ops_workflow(tmp_path):
     assert "travel" in _invoke(runner, root, ["memory", "list"]).output
     assert "Export created" in _invoke(runner, root, ["memory", "export"]).output
     assert "deactivated" in _invoke(runner, root, ["memory", "deactivate", memory_id]).output
+    assert "Memory records rebuilt from Markdown" in _invoke(runner, root, ["records", "rebuild-memory"]).output
 
     task_output = _invoke(
         runner,

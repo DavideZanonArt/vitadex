@@ -15,7 +15,7 @@ class Settings(BaseModel):
     logs_dir: Path
     memory_dir: Path
     workspace_dir: Path
-    db_path: Path
+    records_dir: Path
     safe_mode: bool = True
     language: str = "it"
     allowed_root: Path
@@ -75,7 +75,8 @@ def get_settings(root: Path | None = None) -> Settings:
     workspace_dir = _resolve_path(env("VITADEX_WORKSPACE_DIR", "PRIVATE_OS_WORKSPACE_DIR"), base=state_root) or (
         state_root / "workspace"
     )
-    db_path = _resolve_path(env("VITADEX_DB_PATH", "PRIVATE_OS_DB_PATH"), base=state_root) or (data_dir / "vitadex.sqlite")
+    records_dir = _resolve_path(env("VITADEX_RECORDS_DIR", "PRIVATE_OS_RECORDS_DIR"), base=state_root)
+    records_dir = records_dir or (state_root / "records")
     allowed_root = _resolve_path(env("VITADEX_ALLOWED_ROOT", "PRIVATE_OS_ALLOWED_ROOT"), base=base) or base
     safe_value = env("VITADEX_SAFE_MODE", "PRIVATE_OS_SAFE_MODE", "true") or "true"
     language = env("VITADEX_LANGUAGE", "PRIVATE_OS_LANGUAGE", "it") or "it"
@@ -87,7 +88,7 @@ def get_settings(root: Path | None = None) -> Settings:
         logs_dir=logs_dir,
         memory_dir=memory_dir,
         workspace_dir=workspace_dir,
-        db_path=db_path.resolve(),
+        records_dir=records_dir.resolve(),
         safe_mode=safe,
         language=language,
         allowed_root=allowed_root.resolve(),

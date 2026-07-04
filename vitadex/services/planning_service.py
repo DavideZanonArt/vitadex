@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-import sqlite3
-
 from vitadex.constitution import Constitution, ConstitutionMissingError
 from vitadex.core.config import get_settings
-from vitadex.core.db import upsert
+from vitadex.core.db import MarkdownDB, upsert
 from vitadex.core.logging import audit
 from vitadex.models.followup import FollowupRecord
 from vitadex.models.plan import PlanRecord
@@ -17,7 +15,7 @@ from vitadex.skills.base import SkillContext
 
 
 class PlanningService:
-    def __init__(self, conn: sqlite3.Connection, memory: MemoryService, tasks: TaskService):
+    def __init__(self, conn: MarkdownDB, memory: MemoryService, tasks: TaskService):
         self.conn = conn
         self.memory = memory
         self.tasks = tasks

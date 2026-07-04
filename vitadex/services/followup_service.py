@@ -1,17 +1,16 @@
 from __future__ import annotations
 
 import builtins
-import sqlite3
 from datetime import date
 
-from vitadex.core.db import get, list_rows, upsert
+from vitadex.core.db import MarkdownDB, get, list_rows, upsert
 from vitadex.core.logging import audit
 from vitadex.core.time import now_iso
 from vitadex.models.followup import FollowupRecord
 
 
 class FollowupService:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: MarkdownDB):
         self.conn = conn
 
     def create(self, followup: FollowupRecord) -> FollowupRecord:

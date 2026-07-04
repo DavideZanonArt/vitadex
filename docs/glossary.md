@@ -10,9 +10,19 @@ The public core must not contain real personal data, secrets, private logs, priv
 
 ## Private Runtime
 
-The untracked local state used by a VitaDex user: real memory, tasks, logs, workspace files, local overrides, and the SQLite database.
+The untracked local state used by a VitaDex user: real Markdown memory, tasks, logs, workspace files, local overrides, and structured Markdown records.
 
 The private runtime should live outside version control.
+
+## Markdown Source
+
+The human-readable local files that store inspectable user-owned context. These files are the preferred layer for memory, decisions, preferences, and other classified notes.
+
+## Markdown Records
+
+The untracked local Markdown files used for dashboard read models, audit logs, approvals, follow-ups, and stateful workflows.
+
+The records are local-only. Memory records can be rebuilt from curated memory Markdown with `vitadex records rebuild-memory`.
 
 ## Memory
 

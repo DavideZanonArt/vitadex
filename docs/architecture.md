@@ -25,7 +25,8 @@ The runtime contains:
 - real tasks
 - logs
 - workspace
-- SQLite database
+- Markdown files
+- structured Markdown records
 - local overrides
 
 The runtime is configured with `.env.local` and `VITADEX_STATE_ROOT`. It should live outside the repository or in ignored local paths. Public code may read from it at runtime, but public commits must never include its contents.
@@ -53,7 +54,7 @@ Models
   define typed records with Pydantic
 
 Storage
-  uses SQLite for structured records and Markdown files for local memory exports
+  uses Markdown files for memory and operational records
 
 Skills
   map task intents to plans, dry-run outputs, approvals, and follow-ups
@@ -75,6 +76,18 @@ input
   -> audit log
   -> CLI/dashboard views
 ```
+
+## Storage Contract
+
+VitaDex is Markdown-first for user-owned context. Local Markdown files are the layer a person can inspect, edit, diff, and back up.
+
+Operational state is also stored as local Markdown records under `VITADEX_RECORDS_DIR`. Task state, approvals, follow-ups, usage logs, panels, and audit logs are each written as one Markdown file per record. Memory record files can be rebuilt from memory Markdown with:
+
+```bash
+vitadex records rebuild-memory
+```
+
+Automated workflows should update record files through VitaDex commands so state transitions stay reliable.
 
 ## Security Invariants
 

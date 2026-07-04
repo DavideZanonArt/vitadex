@@ -1,7 +1,7 @@
 project: vitadex
 language: it
 safe_mode: true
-database: data/vitadex.sqlite
+records: records
 runtime:
   state_root: ~/.vitadex
   data_dir: ~/.vitadex/data

@@ -53,6 +53,7 @@ codex_app = typer.Typer(help="Codex harness integration.")
 constitution_app = typer.Typer(help="Project operating constitution.")
 panel_app = typer.Typer(help="Panel workspace.")
 demo_app = typer.Typer(help="Anonymous demo data.")
+records_app = typer.Typer(help="Manage local Markdown records.")
 app.add_typer(memory_app, name="memory")
 app.add_typer(task_app, name="task")
 app.add_typer(skills_app, name="skills")
@@ -65,6 +66,7 @@ app.add_typer(codex_app, name="codex")
 app.add_typer(constitution_app, name="constitution")
 app.add_typer(panel_app, name="panel")
 app.add_typer(demo_app, name="demo")
+app.add_typer(records_app, name="records")
 
 
 def _conn():
@@ -76,7 +78,7 @@ def _conn():
         except ConstitutionMissingError as exc:
             typer.echo(str(exc), err=True)
             raise typer.Exit(code=2) from exc
-    conn = connect(settings.db_path)
+    conn = connect(settings.records_dir)
     init_db(conn)
     return conn
 
@@ -91,14 +93,17 @@ def _services():
 
 @app.command()
 def init() -> None:
-    """Initialize the database and local folders."""
+    """Initialize the Markdown runtime folders and local Markdown records."""
     settings = get_settings()
-    conn = connect(settings.db_path)
+    conn = connect(settings.records_dir)
     init_db(conn)
     for folder in [settings.data_dir, settings.logs_dir, settings.memory_dir, settings.workspace_dir]:
         folder.mkdir(parents=True, exist_ok=True)
-    print(f"[green]VitaDex initialized[/green]: {settings.db_path}")
+    MemoryService(conn, settings.state_root, memory_dir=settings.memory_dir).markdown.ensure_files()
+    print("[green]VitaDex initialized[/green]")
     print(f"Local runtime: {settings.state_root}")
+    print(f"Markdown memory: {settings.memory_dir}")
+    print(f"Markdown records: {settings.records_dir}")
     print("Safe mode enabled: no external sends, no payments, no signatures.")
 
 
@@ -127,7 +132,7 @@ def web(
     app_instance = create_web_app(
         root=settings.root,
         state_root=settings.state_root,
-        db_path=settings.db_path,
+        records_dir=settings.records_dir,
         access_token=access_token,
     )
     print(f"Local web dashboard: http://{host}:{port}/?access_token={access_token}")
@@ -514,6 +519,14 @@ def memory_deactivate(memory_id: str) -> None:
     _, _, memory, _ = _services()
     memory.deactivate(memory_id)
     print(f"Memory deactivated: {memory_id}")
+
+
+@records_app.command("rebuild-memory")
+def records_rebuild_memory() -> None:
+    """Rebuild local memory record files from Markdown memory files."""
+    _, _, memory, _ = _services()
+    records = memory.rebuild_records_from_markdown()
+    print(f"Memory records rebuilt from Markdown: {len(records)} records")
 
 
 @task_app.command("create")

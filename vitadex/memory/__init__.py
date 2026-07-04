@@ -1,1 +1,1 @@
-"""Dual memory layer: structured SQLite plus human-readable Markdown."""
+"""Markdown-first memory with local Markdown records."""

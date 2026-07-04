@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-import sqlite3
-
+from vitadex.core.db import MarkdownDB
 from vitadex.services.approval_service import ApprovalService
 from vitadex.services.followup_service import FollowupService
 from vitadex.services.task_service import TaskService
 
 
 class DashboardService:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: MarkdownDB):
         self.tasks = TaskService(conn)
         self.approvals = ApprovalService(conn)
         self.followups = FollowupService(conn)

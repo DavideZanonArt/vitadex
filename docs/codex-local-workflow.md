@@ -14,7 +14,7 @@ This document describes the recommended setup for using `vitadex` as the public 
 - local clone of the `vitadex` repository
 - `.env.local` untracked inside the clone
 - `CONSTITUTION.local.md` in `VITADEX_STATE_ROOT`
-- memory, database, logs, and workspace in `~/.vitadex/`
+- memory, records, logs, and workspace in `~/.vitadex/`
 
 ## Bootstrap
 

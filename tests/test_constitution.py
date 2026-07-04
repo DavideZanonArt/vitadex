@@ -24,7 +24,7 @@ def test_missing_constitution_fails_safe(tmp_path):
         ["task", "list"],
         env={
             "VITADEX_ROOT": str(tmp_path),
-            "VITADEX_DB_PATH": str(tmp_path / "data" / "vitadex.sqlite"),
+            "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
         },
     )
     assert result.exit_code == 2
