@@ -36,8 +36,9 @@ class RecordValidationResult:
 
 
 class MarkdownRecordStore:
-    def __init__(self, records_dir: Path):
+    def __init__(self, records_dir: Path, *, events_dir: Path | None = None):
         self.records_dir = records_dir
+        self.events_dir = events_dir or (records_dir.parent / "events")
 
     def init(self) -> None:
         self.records_dir.mkdir(parents=True, exist_ok=True)
@@ -48,8 +49,8 @@ class MarkdownRecordStore:
         return None
 
 
-def connect(records_dir: Path) -> MarkdownRecordStore:
-    store = MarkdownRecordStore(_normalize_records_dir(records_dir))
+def connect(records_dir: Path, *, events_dir: Path | None = None) -> MarkdownRecordStore:
+    store = MarkdownRecordStore(_normalize_records_dir(records_dir), events_dir=events_dir)
     store.init()
     return store
 

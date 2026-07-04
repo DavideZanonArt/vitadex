@@ -36,7 +36,7 @@ def create_web_app(
     app.state.access_token = session_token
 
     def get_conn() -> Generator[MarkdownRecordStore, None, None]:
-        conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
         init_records(conn)
         try:
             yield conn
@@ -104,7 +104,7 @@ def create_web_app(
     @app.get("/api/stream", dependencies=[Depends(require_web_access)])
     async def stream(once: bool = Query(default=False)) -> StreamingResponse:
         async def event_stream() -> AsyncIterator[str]:
-            conn = connect(settings.records_dir)
+            conn = connect(settings.records_dir, events_dir=settings.events_dir)
             init_records(conn)
             try:
                 read_model = PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)

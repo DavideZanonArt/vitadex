@@ -81,7 +81,7 @@ def _conn():
         except ConstitutionMissingError as exc:
             typer.echo(str(exc), err=True)
             raise typer.Exit(code=2) from exc
-    conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
     init_records(conn)
     return conn
 
@@ -98,9 +98,18 @@ def _services():
 def init() -> None:
     """Initialize the Markdown runtime folders and local Markdown records."""
     settings = get_settings()
-    conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
     init_records(conn)
-    for folder in [settings.data_dir, settings.logs_dir, settings.memory_dir, settings.workspace_dir]:
+    for folder in [
+        settings.data_dir,
+        settings.logs_dir,
+        settings.memory_dir,
+        settings.workspace_dir,
+        settings.events_dir,
+        settings.config_dir,
+        settings.schemas_dir,
+        settings.exports_dir,
+    ]:
         folder.mkdir(parents=True, exist_ok=True)
     MemoryService(conn, settings.state_root, memory_dir=settings.memory_dir).markdown.ensure_files()
     print("[green]VitaDex initialized[/green]")
@@ -120,7 +129,7 @@ def dashboard() -> None:
 def doctor(json_output: Annotated[bool, typer.Option("--json", help="Print JSON instead of text.")] = False) -> None:
     """Check the local Markdown runtime and report outdated legacy configuration."""
     settings = get_settings()
-    conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
     init_records(conn)
     validation = validate_records(conn)
     legacy_env = [
@@ -135,6 +144,10 @@ def doctor(json_output: Annotated[bool, typer.Option("--json", help="Print JSON 
         "root": str(settings.root),
         "state_root": str(settings.state_root),
         "records_dir": str(settings.records_dir),
+        "events_dir": str(settings.events_dir),
+        "config_dir": str(settings.config_dir),
+        "schemas_dir": str(settings.schemas_dir),
+        "exports_dir": str(settings.exports_dir),
         "record_validation": validation.model_dump(),
         "legacy_env": legacy_env,
         "legacy_env_files": local_env_issues,
@@ -580,7 +593,7 @@ def records_rebuild_memory() -> None:
 def records_validate(json_output: Annotated[bool, typer.Option("--json", help="Print JSON instead of text.")] = False) -> None:
     """Validate local Markdown record files."""
     settings = get_settings()
-    conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
     init_records(conn)
     result = validate_records(conn)
     if json_output:
@@ -598,7 +611,7 @@ def records_validate(json_output: Annotated[bool, typer.Option("--json", help="P
 def records_manifest() -> None:
     """Write derived record indexes from the Markdown record files."""
     settings = get_settings()
-    conn = connect(settings.records_dir)
+    conn = connect(settings.records_dir, events_dir=settings.events_dir)
     init_records(conn)
     manifest = write_manifest(conn)
     print_json(

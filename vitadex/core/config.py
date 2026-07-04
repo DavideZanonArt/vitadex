@@ -16,6 +16,10 @@ class Settings(BaseModel):
     memory_dir: Path
     workspace_dir: Path
     records_dir: Path
+    events_dir: Path
+    config_dir: Path
+    schemas_dir: Path
+    exports_dir: Path
     safe_mode: bool = True
     language: str = "it"
     allowed_root: Path
@@ -77,6 +81,18 @@ def get_settings(root: Path | None = None) -> Settings:
     )
     records_dir = _resolve_path(env("VITADEX_RECORDS_DIR", "PRIVATE_OS_RECORDS_DIR"), base=state_root)
     records_dir = records_dir or (state_root / "records")
+    events_dir = _resolve_path(env("VITADEX_EVENTS_DIR", "PRIVATE_OS_EVENTS_DIR"), base=state_root) or (
+        state_root / "events"
+    )
+    config_dir = _resolve_path(env("VITADEX_CONFIG_DIR", "PRIVATE_OS_CONFIG_DIR"), base=state_root) or (
+        state_root / "config"
+    )
+    schemas_dir = _resolve_path(env("VITADEX_SCHEMAS_DIR", "PRIVATE_OS_SCHEMAS_DIR"), base=state_root) or (
+        state_root / "schemas"
+    )
+    exports_dir = _resolve_path(env("VITADEX_EXPORTS_DIR", "PRIVATE_OS_EXPORTS_DIR"), base=state_root) or (
+        state_root / "exports"
+    )
     allowed_root = _resolve_path(env("VITADEX_ALLOWED_ROOT", "PRIVATE_OS_ALLOWED_ROOT"), base=base) or base
     safe_value = env("VITADEX_SAFE_MODE", "PRIVATE_OS_SAFE_MODE", "true") or "true"
     language = env("VITADEX_LANGUAGE", "PRIVATE_OS_LANGUAGE", "it") or "it"
@@ -89,6 +105,10 @@ def get_settings(root: Path | None = None) -> Settings:
         memory_dir=memory_dir,
         workspace_dir=workspace_dir,
         records_dir=records_dir.resolve(),
+        events_dir=events_dir.resolve(),
+        config_dir=config_dir.resolve(),
+        schemas_dir=schemas_dir.resolve(),
+        exports_dir=exports_dir.resolve(),
         safe_mode=safe,
         language=language,
         allowed_root=allowed_root.resolve(),

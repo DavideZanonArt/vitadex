@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from vitadex.core.events import append_event
 from vitadex.core.ids import new_id
 from vitadex.core.records import MarkdownRecordStore, upsert
 from vitadex.core.time import now_iso
@@ -32,6 +33,7 @@ def audit(
         "updated_at": timestamp,
     }
     upsert(conn, "logs", log_id, record)
+    append_event(conn.events_dir, record)
     return record
 
 
