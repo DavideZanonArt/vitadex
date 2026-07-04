@@ -5,9 +5,9 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-VitaDex is a Markdown-first personal OS for Codex.
+VitaDex is a local-first personal OS for Codex.
 
-It gives Codex durable local context: memory, tasks, approvals, workflows, documents, decisions, and follow-ups in one private filesystem-native runtime.
+It gives Codex durable local context: memory, tasks, approvals, workflows, and follow-ups in one private filesystem-native runtime.
 
 Codex should not wake up stateless every session. VitaDex keeps human-readable Markdown around your work, including memory files and structured Markdown records for tasks, approvals, follow-ups, panels, and logs.
 

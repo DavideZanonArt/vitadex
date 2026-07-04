@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vitadex"
 version = "0.1.0"
-description = "Your personal life folder, powered by Codex. Memory, tasks, workflows, approvals and follow-ups in one local repo."
+description = "Local-first personal OS for Codex: memory, tasks, approvals, workflows, and follow-ups in one private filesystem-native runtime."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
