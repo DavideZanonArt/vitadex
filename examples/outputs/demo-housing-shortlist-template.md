@@ -1,4 +1,4 @@
-# Munich 6-month housing shortlist
+# Demo temporary housing shortlist
 
 | Rank | Option | Area | Total price | Pros | Cons | Risks | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-# Demo housing search recommendation
+# Demo housing recommendation
 
 ## Recommended choice
 

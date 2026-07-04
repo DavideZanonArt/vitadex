@@ -1,0 +1,18 @@
+id: task_example_demo_housing_search
+title: Compare temporary housing options
+description: Compare synthetic furnished temporary housing options in Demo City.
+area: home
+status: inbox
+priority: high
+autonomy_level: A3
+goal: Prepare a safe shortlist and draft outreach for anonymous demo listings.
+constraints:
+  - Demo City only.
+  - Well-connected area.
+  - No email sent without approval.
+  - No personal document shared without explicit approval.
+missing_info:
+  - Maximum monthly budget.
+  - Exact dates.
+  - Number of occupants.
+  - Connectivity and accessibility requirements.

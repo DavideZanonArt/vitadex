@@ -2,18 +2,18 @@ Subject: Availability request for temporary rental
 
 Hello,
 
-I would like to ask whether the apartment is available for an approximately 6-month temporary rental.
+I would like to ask whether the listing is available for a temporary stay.
 
-I am looking for a furnished apartment in Munich, ideally in the city center or within about 10 minutes by car from the center.
+I am comparing furnished options in {{target_city}} and would like to confirm the basic terms before deciding.
 
 Could you please confirm:
 - available dates;
 - total monthly rent;
 - required deposit;
-- minimum rental period;
+- minimum stay;
 - included/excluded costs;
 - required documents;
-- reliable Wi-Fi and parking availability.
+- connectivity and accessibility details.
 
 Thank you,
 {{sender_name}}

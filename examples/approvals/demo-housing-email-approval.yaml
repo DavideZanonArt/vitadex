@@ -1,5 +1,5 @@
 id: appr_example_munich_email
-task_id: task_example_munich_housing_6_months
+task_id: task_example_demo_housing_search
 action_type: send_message
 title: Send demo availability request
 description: Send the availability email to external contacts after review.

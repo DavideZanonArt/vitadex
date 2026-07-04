@@ -1,3 +1,3 @@
-| Name | URL | Area | Min drive to center | Price/month | Deposit | Furnished | Wi-Fi | Parking | Minimum duration | Documents | Risks | Next action |
+| Name | URL | Area | Travel time | Price/month | Deposit | Furnished | Connectivity | Accessibility | Minimum stay | Documents | Risks | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | | | | | |
