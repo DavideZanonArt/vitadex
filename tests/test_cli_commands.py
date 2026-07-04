@@ -181,7 +181,9 @@ def test_demo_seed_creates_anonymous_dataset(tmp_path):
     assert "Synthetic demo data only" in output
     assert "vitadex dashboard" in output
     assert "vitadex approvals list" in output
-    assert "Compare two anonymous temporary housing options" in _invoke(runner, root, ["task", "list"]).output
+    task_list = " ".join(_invoke(runner, root, ["task", "list"]).output.split())
+    assert "Compare two anonymous temporary housing options" in task_list
     assert "Demo operator prefers short commutes" in _invoke(runner, root, ["memory", "list"]).output
     assert "Send anonymous availability request" in _invoke(runner, root, ["approvals", "list"]).output
-    assert "Check whether the demo listing contact replied" in _invoke(runner, root, ["followups", "list"]).output
+    followups_list = " ".join(_invoke(runner, root, ["followups", "list"]).output.split())
+    assert "Check whether the demo listing contact replied" in followups_list

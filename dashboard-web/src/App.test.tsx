@@ -182,7 +182,8 @@ describe('App routes', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: /knowledge hub/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /everything that matters/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /how the personal system is organized/i })).toBeInTheDocument()
   })
 
   it('renders curated knowledge sections on the dashboard', () => {

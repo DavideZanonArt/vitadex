@@ -32,6 +32,13 @@ export type RuntimeEntry = {
   status: string
 }
 
+export type RuntimeContract = {
+  id: string
+  label: string
+  status: string
+  description: string
+}
+
 export type RuntimeArchitecture = {
   doctor: {
     ok: boolean
@@ -39,6 +46,7 @@ export type RuntimeArchitecture = {
     issues: number
     legacyDbFiles: number
   }
+  browserContract: RuntimeContract[]
   sourceOfTruth: RuntimeEntry[]
   serviceFiles: RuntimeEntry[]
 }
@@ -61,7 +69,7 @@ export type DashboardSnapshot = {
     mode: 'read_only'
     realtime: 'connected' | 'degraded' | 'polling'
     source: 'local_markdown'
-    workspaceRoot: string
+    workspace: 'connected' | 'missing'
   }
 }
 

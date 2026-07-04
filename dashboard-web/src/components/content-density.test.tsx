@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { EntityDetail } from '@/components/EntityDetail'
 import { KnowledgeCard } from '@/components/KnowledgeCard'
+import { ReaderDocument } from '@/components/ReaderDocument'
 import { UnifiedList } from '@/components/UnifiedList'
 import type { EntityDetail as EntityDetailType, KnowledgeItem, UnifiedItem } from '@/types'
 
@@ -72,5 +73,26 @@ describe('content density', () => {
     expect(screen.getByText('owner')).toBeInTheDocument()
     expect(screen.getByText('Demo operator')).toBeInTheDocument()
     expect(screen.getByText('Raw payload')).toBeInTheDocument()
+  })
+
+  it('renders knowledge content as a reader with internal links and folded code', () => {
+    render(
+      <ReaderDocument
+        content={`# Life Architecture
+
+## Memory
+Readable context.
+
+\`\`\`ts
+const noisy = true
+\`\`\`
+`}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'Life Architecture' })).toHaveAttribute('href', '#life-architecture')
+    expect(screen.getByRole('link', { name: 'Memory' })).toHaveAttribute('href', '#memory')
+    expect(screen.getByText('Readable context.')).toBeInTheDocument()
+    expect(screen.getByText('Technical block folded by reader mode')).toBeInTheDocument()
   })
 })

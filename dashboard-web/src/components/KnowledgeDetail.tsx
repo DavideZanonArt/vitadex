@@ -1,30 +1,34 @@
-import { BookOpenText, ScrollText } from 'lucide-react'
+import { ArrowUpRight, BookOpenText, ScrollText } from 'lucide-react'
 
+import { ReaderDocument } from '@/components/ReaderDocument'
 import { ScopeBadge } from '@/components/ScopeBadge'
 import { SectionFrame } from '@/components/SectionFrame'
-import type { KnowledgeContent } from '@/types'
+import { compactPath } from '@/lib/utils'
+import type { KnowledgeContent, KnowledgeItem } from '@/types'
 
 type KnowledgeDetailProps = {
   item: KnowledgeContent | null
+  relatedItems?: KnowledgeItem[]
+  onSelectRelated?: (item: KnowledgeItem) => void
 }
 
-export function KnowledgeDetail({ item }: KnowledgeDetailProps) {
+export function KnowledgeDetail({ item, relatedItems = [], onSelectRelated }: KnowledgeDetailProps) {
   if (!item) {
     return (
       <SectionFrame
-        eyebrow="Knowledge Detail"
+        eyebrow="Reader"
         title="No document selected"
-        subtitle="Pick a document to inspect source, path, and preview content."
+        subtitle="Pick a document to read the clean view, outline, and related context."
       >
         <div className="rounded-[24px] border border-dashed border-black/10 bg-black/[0.02] p-8 text-sm text-black/45">
-          The knowledge hub stays read-only and only exposes approved content previews.
+          The knowledge hub stays read-only and only exposes approved local content.
         </div>
       </SectionFrame>
     )
   }
 
   return (
-    <SectionFrame eyebrow="Knowledge Detail" title={item.title} subtitle="Read-only preview from the approved knowledge sources.">
+    <SectionFrame eyebrow="Reader" title={item.title} subtitle="Clean reading mode from the approved knowledge sources.">
       <div className="flex flex-wrap items-center gap-2">
         <ScopeBadge scope={item.scope} source={item.source} />
         <span className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] text-black/42">
@@ -62,12 +66,35 @@ export function KnowledgeDetail({ item }: KnowledgeDetailProps) {
           </div>
         </div>
       </div>
-      <div className="mt-5 rounded-[24px] border border-black/8 bg-black/[0.02] p-5">
+
+      {relatedItems.length ? (
+        <div className="mt-5 rounded-[24px] border border-black/8 bg-[var(--paper-strong)] p-5">
+          <div className="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-black/35">
+            <ArrowUpRight className="h-3.5 w-3.5" />
+            <span>Related context</span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {relatedItems.slice(0, 4).map((related) => (
+              <button
+                key={related.id}
+                type="button"
+                onClick={() => onSelectRelated?.(related)}
+                className="rounded-[18px] border border-black/8 bg-white/70 p-4 text-left transition hover:border-black/15 hover:bg-white"
+              >
+                <p className="text-sm font-medium text-black/72">{related.title}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-black/35">{compactPath(related.path)}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mt-5">
         <div className="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-black/35">
           <ScrollText className="h-3.5 w-3.5" />
-          <span>Preview Content</span>
+          <span>Readable content</span>
         </div>
-        <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-6 text-black/70">{item.content}</pre>
+        <ReaderDocument content={item.content} />
       </div>
     </SectionFrame>
   )

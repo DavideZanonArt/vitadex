@@ -48,7 +48,7 @@ def _seed_dashboard(root: Path, records_dir: Path) -> None:
         ApprovalRecord(
             task_id=task.id,
             action_type="email_draft",
-            title="Landlord email draft",
+            title="Listing contact email draft",
             description="Review the text before sending",
         )
     )
@@ -148,7 +148,7 @@ def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:
     payload = response.json()
     assert payload["count"] == 1
     assert payload["items"][0]["kind"] == "approval"
-    assert payload["items"][0]["title"] == "Landlord email draft"
+    assert payload["items"][0]["title"] == "Listing contact email draft"
 
 
 def test_entity_returns_rendered_panel_detail(tmp_path: Path) -> None:

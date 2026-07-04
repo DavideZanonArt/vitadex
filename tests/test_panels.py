@@ -29,7 +29,13 @@ def test_dashboard_panel_includes_approvals_and_followups(conn, tasks, root):
         ApprovalRecord(task_id=task.id, action_type="send_message", title="Send email", description="Draft")
     )
     FollowupService(conn).create(
-        FollowupRecord(task_id=task.id, title="Follow-up listing contact", due_date="2026-06-24", trigger_condition="no reply", action="draft")
+        FollowupRecord(
+            task_id=task.id,
+            title="Follow-up listing contact",
+            due_date="2026-06-24",
+            trigger_condition="no reply",
+            action="draft",
+        )
     )
 
     panel = PanelService(conn, root).dashboard()

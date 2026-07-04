@@ -1,7 +1,7 @@
-import { CheckCircle2, CircleAlert, FileJson2, FileText, ListTree } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FileJson2, FileText, ListTree, LockKeyhole, ShieldCheck } from 'lucide-react'
 
 import { StatusBadge } from '@/components/StatusBadge'
-import type { RuntimeArchitecture, RuntimeEntry } from '@/types'
+import type { RuntimeArchitecture, RuntimeContract, RuntimeEntry } from '@/types'
 
 type RuntimeMapProps = {
   runtime?: RuntimeArchitecture
@@ -45,6 +45,27 @@ function RuntimeRow({ entry }: { entry: RuntimeEntry }) {
   )
 }
 
+function ContractRow({ item }: { item: RuntimeContract }) {
+  const tone = item.status === 'enforced' || item.status === 'active' || item.status === 'redacted' ? 'success' : 'neutral'
+
+  return (
+    <article className="rounded-[22px] border border-black/8 bg-white/66 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 gap-3">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-black/[0.04] text-black/55">
+            <LockKeyhole className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-black/78">{item.label}</p>
+            <p className="mt-1 text-xs leading-5 text-black/45">{item.description}</p>
+          </div>
+        </div>
+        <StatusBadge label={item.status} tone={tone} />
+      </div>
+    </article>
+  )
+}
+
 export function RuntimeMap({ runtime }: RuntimeMapProps) {
   if (!runtime) {
     return <div className="rounded-[24px] border border-dashed border-black/10 bg-black/[0.02] p-6 text-sm text-black/45">Runtime map unavailable.</div>
@@ -66,6 +87,23 @@ export function RuntimeMap({ runtime }: RuntimeMapProps) {
             </div>
           </div>
           <StatusBadge label={runtime.doctor.ok ? 'local only' : 'check'} tone={runtime.doctor.ok ? 'success' : 'warning'} />
+        </div>
+      </div>
+
+      <div className="rounded-[24px] border border-black/8 bg-[var(--paper-strong)] p-4">
+        <div className="mb-4 flex items-center gap-3">
+          <ShieldCheck className="h-5 w-5 text-emerald-700" />
+          <div>
+            <p className="text-sm font-medium text-black/75">Local browser contract</p>
+            <p className="text-xs leading-5 text-black/42">
+              The browser is a read-only read model over local files, not a hosted sync surface or database admin panel.
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {runtime.browserContract.map((item) => (
+            <ContractRow key={item.id} item={item} />
+          ))}
         </div>
       </div>
 
