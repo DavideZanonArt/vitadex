@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from vitadex.core.db import MarkdownDB, get, list_rows
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore, get, list_rows
 
 
 class AuditService:
-    def __init__(self, conn: MarkdownDB):
+    def __init__(self, conn: MarkdownRecordStore):
         self.conn = conn
 
     def record(self, event_type: str, summary: str, **kwargs: Any) -> dict[str, Any]:

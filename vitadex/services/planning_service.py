@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from vitadex.constitution import Constitution, ConstitutionMissingError
 from vitadex.core.config import get_settings
-from vitadex.core.db import MarkdownDB, upsert
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore, upsert
 from vitadex.models.followup import FollowupRecord
 from vitadex.models.plan import PlanRecord
 from vitadex.services.approval_service import ApprovalService
@@ -15,7 +15,7 @@ from vitadex.skills.base import SkillContext
 
 
 class PlanningService:
-    def __init__(self, conn: MarkdownDB, memory: MemoryService, tasks: TaskService):
+    def __init__(self, conn: MarkdownRecordStore, memory: MemoryService, tasks: TaskService):
         self.conn = conn
         self.memory = memory
         self.tasks = tasks
@@ -62,7 +62,7 @@ class PlanningService:
         if not task.plan_id:
             plan = self.create_plan(task_id)
         else:
-            from vitadex.core.db import get
+            from vitadex.core.records import get
 
             row = get(self.conn, "plans", task.plan_id)
             if not row:

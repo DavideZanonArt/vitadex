@@ -40,6 +40,8 @@ vitadex init
 
 ```bash
 vitadex records rebuild-memory
+vitadex records validate
+vitadex doctor
 ```
 
 ## 5. Optional local overlay

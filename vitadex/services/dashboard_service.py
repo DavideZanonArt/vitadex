@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from vitadex.core.db import MarkdownDB
+from vitadex.core.records import MarkdownRecordStore
 from vitadex.services.approval_service import ApprovalService
 from vitadex.services.followup_service import FollowupService
 from vitadex.services.task_service import TaskService
 
 
 class DashboardService:
-    def __init__(self, conn: MarkdownDB):
+    def __init__(self, conn: MarkdownRecordStore):
         self.tasks = TaskService(conn)
         self.approvals = ApprovalService(conn)
         self.followups = FollowupService(conn)

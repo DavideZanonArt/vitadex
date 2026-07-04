@@ -43,8 +43,22 @@ vitadex records rebuild-memory
 
 This command clears the generated memory record files and repopulates them from local Markdown. It does not publish, sync, or copy personal data into the repository.
 
+## Validation and Indexes
+
+```bash
+vitadex records validate
+vitadex records manifest
+vitadex doctor
+```
+
+`records validate` checks the Markdown record structure. `records manifest` writes
+derived `MANIFEST.md` and `index.json` files from the record files. `doctor`
+checks the local runtime for invalid records and legacy DB configuration.
+
 ## Boundary
 
 There is no required server or binary state file. The runtime is a structured Markdown directory.
 
 The record files are still machine-managed. Users can inspect and diff them, but automated workflows should update them through VitaDex commands so status transitions remain consistent.
+
+See `docs/record-format.md` for the exact file format.

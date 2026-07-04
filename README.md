@@ -118,9 +118,12 @@ You can rebuild memory record files from Markdown:
 
 ```bash
 vitadex records rebuild-memory
+vitadex records validate
+vitadex records manifest
+vitadex doctor
 ```
 
-If the records directory is deleted, `vitadex init` recreates the structure. Markdown memory remains the file surface you can inspect, edit, diff, and back up with normal filesystem tools. See `docs/storage.md` for the current storage contract.
+If the records directory is deleted, `vitadex init` recreates the structure. Markdown memory remains the file surface you can inspect, edit, diff, and back up with normal filesystem tools. See `docs/storage.md` and `docs/record-format.md` for the current storage contract.
 
 ## Quickstart
 

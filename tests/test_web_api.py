@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from vitadex.core.db import connect, init_db
+from vitadex.core.records import connect, init_records
 from vitadex.models.approval import ApprovalRecord
 from vitadex.models.followup import FollowupRecord
 from vitadex.models.task import TaskRecord
@@ -34,7 +34,7 @@ def _client(
 
 def _seed_dashboard(root: Path, records_dir: Path) -> None:
     conn = connect(records_dir)
-    init_db(conn)
+    init_records(conn)
     task = TaskRecord(
         title="Organize rental documents",
         area="home",

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from vitadex.core.db import MarkdownDB, get, list_rows, upsert
+from vitadex.core.records import MarkdownRecordStore, get, list_rows, upsert
 from vitadex.models.memory import MemoryRecord
 
 
 class RecordMemoryStore:
-    def __init__(self, conn: MarkdownDB):
+    def __init__(self, conn: MarkdownRecordStore):
         self.conn = conn
 
     def save(self, record: MemoryRecord) -> MemoryRecord:

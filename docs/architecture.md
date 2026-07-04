@@ -85,9 +85,11 @@ Operational state is also stored as local Markdown records under `VITADEX_RECORD
 
 ```bash
 vitadex records rebuild-memory
+vitadex records validate
+vitadex records manifest
 ```
 
-Automated workflows should update record files through VitaDex commands so state transitions stay reliable.
+Automated workflows should update record files through VitaDex commands so state transitions stay reliable. `MANIFEST.md` and `index.json` are generated from record files; they are not the source of truth.
 
 ## Security Invariants
 

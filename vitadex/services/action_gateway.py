@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from vitadex.core.db import MarkdownDB
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore
 from vitadex.models.action import ActionRequest
 from vitadex.permissions.policy import APPROVAL_REQUIRED_ACTIONS
 from vitadex.services.approval_service import ApprovalService
@@ -11,7 +11,7 @@ from vitadex.tools.base import ApprovalToken, Tool
 
 
 class ActionGateway:
-    def __init__(self, conn: MarkdownDB):
+    def __init__(self, conn: MarkdownRecordStore):
         self.conn = conn
         self.approvals = ApprovalService(conn)
 

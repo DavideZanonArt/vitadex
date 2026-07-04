@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from vitadex.core.db import MarkdownDB
+from vitadex.core.records import MarkdownRecordStore
 from vitadex.panels.base import Panel
 from vitadex.panels.renderer import PanelRenderer
 from vitadex.services.approval_service import ApprovalService
@@ -19,7 +19,7 @@ EntityKind = Literal["task", "approval", "followup", "panel", "log"]
 
 
 class PrivateOpsReadModel:
-    def __init__(self, conn: MarkdownDB, root: Path, records_dir: Path):
+    def __init__(self, conn: MarkdownRecordStore, root: Path, records_dir: Path):
         self.conn = conn
         self.root = root
         self.records_dir = records_dir

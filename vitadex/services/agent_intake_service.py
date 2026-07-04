@@ -3,8 +3,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from vitadex.core.db import MarkdownDB
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore
 from vitadex.models.plan import PlanRecord
 from vitadex.models.task import TaskRecord
 from vitadex.services.approval_service import ApprovalService
@@ -16,7 +16,7 @@ from vitadex.services.task_service import TaskService
 
 
 class AgentIntakeService:
-    def __init__(self, conn: MarkdownDB, memory: MemoryService, tasks: TaskService):
+    def __init__(self, conn: MarkdownRecordStore, memory: MemoryService, tasks: TaskService):
         self.conn = conn
         self.memory = memory
         self.tasks = tasks

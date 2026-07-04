@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from vitadex.core.db import MarkdownDB, connect, init_db
+from vitadex.core.records import MarkdownRecordStore, connect, init_records
 from vitadex.services.memory_service import MemoryService
 from vitadex.services.task_service import TaskService
 
 
 @pytest.fixture()
-def conn(tmp_path: Path) -> MarkdownDB:
+def conn(tmp_path: Path) -> MarkdownRecordStore:
     connection = connect(tmp_path / "records")
-    init_db(connection)
+    init_records(connection)
     return connection
 
 
@@ -22,10 +22,10 @@ def root(tmp_path: Path) -> Path:
 
 
 @pytest.fixture()
-def memory(conn: MarkdownDB, root: Path) -> MemoryService:
+def memory(conn: MarkdownRecordStore, root: Path) -> MemoryService:
     return MemoryService(conn, root)
 
 
 @pytest.fixture()
-def tasks(conn: MarkdownDB) -> TaskService:
+def tasks(conn: MarkdownRecordStore) -> TaskService:
     return TaskService(conn)

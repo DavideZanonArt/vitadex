@@ -3,8 +3,8 @@ from __future__ import annotations
 import builtins
 from pathlib import Path
 
-from vitadex.core.db import MarkdownDB, clear, get, list_rows, upsert
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore, clear, get, list_rows, upsert
 from vitadex.core.time import now_iso
 from vitadex.memory.compaction import compact_records, find_duplicates
 from vitadex.memory.exporter import export_markdown
@@ -21,7 +21,7 @@ from vitadex.models.memory import MemoryRecord
 
 
 class MemoryService:
-    def __init__(self, conn: MarkdownDB, root: Path, *, memory_dir: Path | None = None):
+    def __init__(self, conn: MarkdownRecordStore, root: Path, *, memory_dir: Path | None = None):
         self.conn = conn
         self.root = root
         self.memory_dir = memory_dir or (root / "memory")

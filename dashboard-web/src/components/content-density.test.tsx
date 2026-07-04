@@ -59,10 +59,10 @@ describe('content density', () => {
       relatedTaskId: 'task-1',
       rendered: '# Housing task',
       data: {
-        owner: 'Davide',
-        budget: 1400,
-        city: 'Munich',
-        nested: { pets: 2 },
+        owner: 'Demo operator',
+        budget: 1200,
+        city: 'Demo City',
+        nested: { options: 2 },
       },
     }
 
@@ -70,7 +70,7 @@ describe('content density', () => {
 
     expect(screen.getByText('Key fields')).toBeInTheDocument()
     expect(screen.getByText('owner')).toBeInTheDocument()
-    expect(screen.getByText('Davide')).toBeInTheDocument()
+    expect(screen.getByText('Demo operator')).toBeInTheDocument()
     expect(screen.getByText('Raw payload')).toBeInTheDocument()
   })
 })

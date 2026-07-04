@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-from vitadex.core.db import MarkdownDB
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore
 from vitadex.core.time import now_iso
 from vitadex.integrations.codex_harness.command_builder import CodexCommandBuilder
 from vitadex.integrations.codex_harness.config import CodexHarnessConfig
@@ -19,7 +19,7 @@ from vitadex.services.task_service import TaskService
 
 
 class CodexHarnessAdapter:
-    def __init__(self, conn: MarkdownDB, root: Path, config: CodexHarnessConfig):
+    def __init__(self, conn: MarkdownRecordStore, root: Path, config: CodexHarnessConfig):
         self.conn = conn
         self.root = root.resolve()
         self.config = config

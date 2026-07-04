@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from vitadex.core.db import MarkdownDB, get, list_rows, upsert
 from vitadex.core.logging import audit
+from vitadex.core.records import MarkdownRecordStore, get, list_rows, upsert
 from vitadex.core.time import now_iso
 from vitadex.costs.estimator import CostEstimator
 from vitadex.costs.policy import budget_for_profile
@@ -9,7 +9,7 @@ from vitadex.models.task import TaskRecord
 
 
 class TaskService:
-    def __init__(self, conn: MarkdownDB):
+    def __init__(self, conn: MarkdownRecordStore):
         self.conn = conn
 
     def create(self, task: TaskRecord) -> TaskRecord:

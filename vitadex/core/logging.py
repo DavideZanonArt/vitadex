@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from vitadex.core.db import MarkdownDB, upsert
 from vitadex.core.ids import new_id
+from vitadex.core.records import MarkdownRecordStore, upsert
 from vitadex.core.time import now_iso
 
 
 def audit(
-    conn: MarkdownDB,
+    conn: MarkdownRecordStore,
     event_type: str,
     summary: str,
     *,

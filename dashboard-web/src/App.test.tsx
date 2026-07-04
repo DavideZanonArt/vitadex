@@ -24,7 +24,7 @@ const mockedStore = {
       mode: 'read_only' as const,
       realtime: 'connected' as const,
       source: 'local_markdown' as const,
-      workspaceRoot: '/tmp/vitadex-state/workspace',
+      workspaceRoot: '/tmp/vitadex-demo/workspace',
     },
   },
   knowledgeSnapshot: {
@@ -195,6 +195,6 @@ describe('App routes', () => {
     )
 
     expect(screen.getByText('Workspace locale connesso')).toBeInTheDocument()
-    expect(screen.queryByText('/tmp/vitadex-state/workspace')).not.toBeInTheDocument()
+    expect(screen.queryByText('/tmp/vitadex-demo/workspace')).not.toBeInTheDocument()
   })
 })

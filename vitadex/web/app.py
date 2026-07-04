@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 from vitadex.core.config import Settings, get_settings
-from vitadex.core.db import MarkdownDB, connect, init_db
+from vitadex.core.records import MarkdownRecordStore, connect, init_records
 from vitadex.web.knowledge import KnowledgeIndex, KnowledgeScope, KnowledgeSource
 from vitadex.web.read_model import EntityKind, PrivateOpsReadModel
 from vitadex.web.stream import stream_dashboard
@@ -35,15 +35,15 @@ def create_web_app(
     )
     app.state.access_token = session_token
 
-    def get_conn() -> Generator[MarkdownDB, None, None]:
+    def get_conn() -> Generator[MarkdownRecordStore, None, None]:
         conn = connect(settings.records_dir)
-        init_db(conn)
+        init_records(conn)
         try:
             yield conn
         finally:
             conn.close()
 
-    def get_read_model(conn: MarkdownDB = Depends(get_conn)) -> PrivateOpsReadModel:
+    def get_read_model(conn: MarkdownRecordStore = Depends(get_conn)) -> PrivateOpsReadModel:
         return PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
 
     def get_knowledge_index() -> KnowledgeIndex:
@@ -105,7 +105,7 @@ def create_web_app(
     async def stream(once: bool = Query(default=False)) -> StreamingResponse:
         async def event_stream() -> AsyncIterator[str]:
             conn = connect(settings.records_dir)
-            init_db(conn)
+            init_records(conn)
             try:
                 read_model = PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
                 async for chunk in stream_dashboard(read_model, once=once):

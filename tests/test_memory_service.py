@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from vitadex.core.db import clear
+from vitadex.core.records import clear
 from vitadex.models.memory import MemoryRecord
 
 

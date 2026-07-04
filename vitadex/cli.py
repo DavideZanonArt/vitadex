@@ -13,7 +13,7 @@ from rich import print
 
 from vitadex.constitution import Constitution, ConstitutionMissingError
 from vitadex.core.config import get_settings
-from vitadex.core.db import connect, init_db
+from vitadex.core.records import connect, init_records, validate_records, write_manifest
 from vitadex.costs.budget import UsageLog
 from vitadex.costs.estimator import CostEstimator
 from vitadex.costs.optimizer import CostOptimizer
@@ -21,6 +21,7 @@ from vitadex.costs.policy import budget_for_profile
 from vitadex.costs.usage_log import UsageLogService
 from vitadex.integrations.codex_harness.adapter import CodexHarnessAdapter
 from vitadex.integrations.codex_harness.config import load_codex_config
+from vitadex.migrations.sqlite_to_markdown import migrate_sqlite_to_markdown
 from vitadex.models.approval import ApprovalRecord
 from vitadex.models.followup import FollowupRecord
 from vitadex.models.memory import MemoryRecord
@@ -54,6 +55,7 @@ constitution_app = typer.Typer(help="Project operating constitution.")
 panel_app = typer.Typer(help="Panel workspace.")
 demo_app = typer.Typer(help="Anonymous demo data.")
 records_app = typer.Typer(help="Manage local Markdown records.")
+migrate_app = typer.Typer(help="One-way migration helpers for legacy local runtimes.")
 app.add_typer(memory_app, name="memory")
 app.add_typer(task_app, name="task")
 app.add_typer(skills_app, name="skills")
@@ -67,6 +69,7 @@ app.add_typer(constitution_app, name="constitution")
 app.add_typer(panel_app, name="panel")
 app.add_typer(demo_app, name="demo")
 app.add_typer(records_app, name="records")
+app.add_typer(migrate_app, name="migrate")
 
 
 def _conn():
@@ -79,7 +82,7 @@ def _conn():
             typer.echo(str(exc), err=True)
             raise typer.Exit(code=2) from exc
     conn = connect(settings.records_dir)
-    init_db(conn)
+    init_records(conn)
     return conn
 
 
@@ -96,7 +99,7 @@ def init() -> None:
     """Initialize the Markdown runtime folders and local Markdown records."""
     settings = get_settings()
     conn = connect(settings.records_dir)
-    init_db(conn)
+    init_records(conn)
     for folder in [settings.data_dir, settings.logs_dir, settings.memory_dir, settings.workspace_dir]:
         folder.mkdir(parents=True, exist_ok=True)
     MemoryService(conn, settings.state_root, memory_dir=settings.memory_dir).markdown.ensure_files()
@@ -111,6 +114,50 @@ def init() -> None:
 def dashboard() -> None:
     conn = _conn()
     print(DashboardService(conn).render())
+
+
+@app.command()
+def doctor(json_output: Annotated[bool, typer.Option("--json", help="Print JSON instead of text.")] = False) -> None:
+    """Check the local Markdown runtime and report outdated legacy configuration."""
+    settings = get_settings()
+    conn = connect(settings.records_dir)
+    init_records(conn)
+    validation = validate_records(conn)
+    legacy_env = [
+        name
+        for name in ["VITADEX_DB_PATH", "PRIVATE_OS_DB_PATH"]
+        if os.getenv(name)
+    ]
+    local_env_issues = _legacy_env_file_issues(settings.root)
+    legacy_files = _legacy_db_files(settings.state_root, settings.data_dir)
+    result = {
+        "ok": validation.ok and not legacy_env and not local_env_issues and not legacy_files,
+        "root": str(settings.root),
+        "state_root": str(settings.state_root),
+        "records_dir": str(settings.records_dir),
+        "record_validation": validation.model_dump(),
+        "legacy_env": legacy_env,
+        "legacy_env_files": local_env_issues,
+        "legacy_files": legacy_files,
+    }
+    if json_output:
+        print_json(result)
+    else:
+        print("[green]VitaDex doctor[/green]" if result["ok"] else "[yellow]VitaDex doctor found issues[/yellow]")
+        print(f"Root: {settings.root}")
+        print(f"State root: {settings.state_root}")
+        print(f"Markdown records: {settings.records_dir}")
+        print(f"Records: {validation.records}; validation ok: {validation.ok}")
+        for issue in validation.issues:
+            print(f"- {issue.path}: {issue.message}")
+        for name in legacy_env:
+            print(f"- Legacy env var is still set: {name}")
+        for local_env_issue in local_env_issues:
+            print(f"- {local_env_issue}")
+        for path in legacy_files:
+            print(f"- Legacy DB-like file found: {path}")
+    if not result["ok"]:
+        raise typer.Exit(code=1)
 
 
 @app.command("serve")
@@ -529,6 +576,49 @@ def records_rebuild_memory() -> None:
     print(f"Memory records rebuilt from Markdown: {len(records)} records")
 
 
+@records_app.command("validate")
+def records_validate(json_output: Annotated[bool, typer.Option("--json", help="Print JSON instead of text.")] = False) -> None:
+    """Validate local Markdown record files."""
+    settings = get_settings()
+    conn = connect(settings.records_dir)
+    init_records(conn)
+    result = validate_records(conn)
+    if json_output:
+        print_json(result.model_dump())
+    else:
+        print(f"Records: {result.records}")
+        print("Validation: ok" if result.ok else "Validation: failed")
+        for issue in result.issues:
+            print(f"- {issue.path}: {issue.message}")
+    if not result.ok:
+        raise typer.Exit(code=1)
+
+
+@records_app.command("manifest")
+def records_manifest() -> None:
+    """Write derived record indexes from the Markdown record files."""
+    settings = get_settings()
+    conn = connect(settings.records_dir)
+    init_records(conn)
+    manifest = write_manifest(conn)
+    print_json(
+        {
+            "records": manifest["total"],
+            "manifest": str(settings.records_dir / "MANIFEST.md"),
+            "index": str(settings.records_dir / "index.json"),
+        }
+    )
+
+
+@migrate_app.command("sqlite-to-markdown")
+def migrate_sqlite_to_markdown_command(
+    source: Annotated[Path, typer.Option("--source", exists=True, file_okay=True, dir_okay=False, readable=True)],
+    target: Annotated[Path, typer.Option("--target", file_okay=False, dir_okay=True, writable=True)],
+) -> None:
+    """Import a legacy SQLite runtime into Markdown records."""
+    print_json(migrate_sqlite_to_markdown(source, target))
+
+
 @task_app.command("create")
 def task_create(
     title: Annotated[str, typer.Option("--title")],
@@ -712,6 +802,27 @@ def logs_list() -> None:
 @logs_app.command("show")
 def logs_show(log_id: str) -> None:
     print_json(AuditService(_conn()).show(log_id) or {})
+
+
+def _legacy_env_file_issues(root: Path) -> list[str]:
+    issues: list[str] = []
+    for env_file in [root / ".env.local", root / ".env"]:
+        if not env_file.exists():
+            continue
+        text = env_file.read_text(encoding="utf-8")
+        for name in ["VITADEX_DB_PATH", "PRIVATE_OS_DB_PATH"]:
+            if name in text:
+                issues.append(f"{env_file} contains legacy {name}")
+    return issues
+
+
+def _legacy_db_files(state_root: Path, data_dir: Path) -> list[str]:
+    candidates: list[Path] = []
+    if state_root.exists():
+        candidates.extend(path for path in state_root.iterdir() if path.is_file())
+    if data_dir.exists():
+        candidates.extend(path for path in data_dir.rglob("*") if path.is_file())
+    return sorted({str(path) for path in candidates if path.suffix.lower() in {".sqlite", ".sqlite3", ".db"}})
 
 
 def print_json(data: object) -> None:
