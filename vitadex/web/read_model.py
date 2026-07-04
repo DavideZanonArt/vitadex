@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from vitadex.core.records import MarkdownRecordStore
+from vitadex.core.records import TABLES, MarkdownRecordStore, validate_records
 from vitadex.panels.base import Panel
 from vitadex.panels.renderer import PanelRenderer
 from vitadex.services.approval_service import ApprovalService
@@ -19,10 +19,28 @@ EntityKind = Literal["task", "approval", "followup", "panel", "log"]
 
 
 class PrivateOpsReadModel:
-    def __init__(self, conn: MarkdownRecordStore, root: Path, records_dir: Path):
+    def __init__(
+        self,
+        conn: MarkdownRecordStore,
+        root: Path,
+        records_dir: Path,
+        *,
+        memory_dir: Path | None = None,
+        workspace_dir: Path | None = None,
+        events_dir: Path | None = None,
+        config_dir: Path | None = None,
+        schemas_dir: Path | None = None,
+        exports_dir: Path | None = None,
+    ):
         self.conn = conn
         self.root = root
         self.records_dir = records_dir
+        self.memory_dir = memory_dir or (root / "memory")
+        self.workspace_dir = workspace_dir or (root / "workspace")
+        self.events_dir = events_dir or (records_dir.parent / "events")
+        self.config_dir = config_dir or (records_dir.parent / "config")
+        self.schemas_dir = schemas_dir or (records_dir.parent / "schemas")
+        self.exports_dir = exports_dir or (records_dir.parent / "exports")
         self.tasks = TaskService(conn)
         self.approvals = ApprovalService(conn)
         self.followups = FollowupService(conn)
@@ -54,12 +72,104 @@ class PrivateOpsReadModel:
             },
             "priorities": priorities,
             "timeline": timeline,
+            "runtime": self.runtime_architecture(
+                counts={
+                    "records": sum(len(list((self.records_dir / table).glob("*.md"))) for table in TABLES),
+                    "memory": self._count_files(self.memory_dir, ["*.md"]),
+                    "events": self._count_files(self.events_dir, ["*.jsonl"]),
+                    "config": self._count_files(self.config_dir, ["*.yaml", "*.yml", "*.toml"]),
+                    "schemas": self._count_files(self.schemas_dir, ["*.schema.json", "*.json"]),
+                    "exports": self._count_files(self.exports_dir, ["*.csv", "*.tsv", "*.ics", "*.json"]),
+                }
+            ),
             "health": {
                 "mode": "read_only",
                 "realtime": "polling",
                 "source": "local_markdown",
                 "workspaceRoot": str(self.root),
             },
+        }
+
+    def runtime_architecture(self, counts: dict[str, int] | None = None) -> dict[str, Any]:
+        counts = counts or {}
+        validation = validate_records(self.conn)
+        index_files = [self.records_dir / "MANIFEST.md", self.records_dir / "index.json"]
+        return {
+            "doctor": {
+                "ok": validation.ok,
+                "records": validation.records,
+                "issues": len(validation.issues),
+                "legacyDbFiles": self._legacy_db_count(),
+            },
+            "sourceOfTruth": [
+                {
+                    "id": "records",
+                    "label": "Operational records",
+                    "format": "Markdown",
+                    "scope": "local",
+                    "role": "Tasks, approvals, follow-ups, panels, logs.",
+                    "location": "records/",
+                    "count": counts.get("records", validation.records),
+                    "status": "valid" if validation.ok else "needs attention",
+                },
+                {
+                    "id": "memory",
+                    "label": "Curated memory",
+                    "format": "Markdown",
+                    "scope": "local",
+                    "role": "Durable human-readable context.",
+                    "location": "memory/",
+                    "count": counts.get("memory", self._count_files(self.memory_dir, ["*.md"])),
+                    "status": "available" if self.memory_dir.exists() else "missing",
+                },
+            ],
+            "serviceFiles": [
+                {
+                    "id": "indexes",
+                    "label": "Generated indexes",
+                    "format": "JSON + Markdown",
+                    "role": "Fast browser reads from Markdown records.",
+                    "location": "records/MANIFEST.md, records/index.json",
+                    "count": sum(1 for path in index_files if path.exists()),
+                    "status": "generated" if all(path.exists() for path in index_files) else "regenerate",
+                },
+                {
+                    "id": "events",
+                    "label": "Event journal",
+                    "format": "JSONL",
+                    "role": "Append-only audit and run history.",
+                    "location": "events/",
+                    "count": counts.get("events", self._count_files(self.events_dir, ["*.jsonl"])),
+                    "status": "available" if self.events_dir.exists() else "missing",
+                },
+                {
+                    "id": "config",
+                    "label": "Local config",
+                    "format": "YAML/TOML",
+                    "role": "Small declarative runtime settings.",
+                    "location": "config/",
+                    "count": counts.get("config", self._count_files(self.config_dir, ["*.yaml", "*.yml", "*.toml"])),
+                    "status": "available" if self.config_dir.exists() else "missing",
+                },
+                {
+                    "id": "schemas",
+                    "label": "Validation schemas",
+                    "format": "Schema JSON",
+                    "role": "Record and payload contracts.",
+                    "location": "schemas/",
+                    "count": counts.get("schemas", self._count_files(self.schemas_dir, ["*.schema.json", "*.json"])),
+                    "status": "available" if self.schemas_dir.exists() else "missing",
+                },
+                {
+                    "id": "exports",
+                    "label": "Interoperability exports",
+                    "format": "CSV/TSV/ICS/JSON",
+                    "role": "Generated files for external tools.",
+                    "location": "exports/",
+                    "count": counts.get("exports", self._count_files(self.exports_dir, ["*.csv", "*.tsv", "*.ics", "*.json"])),
+                    "status": "ready" if self.exports_dir.exists() else "missing",
+                },
+            ],
         }
 
     def operations(
@@ -286,3 +396,18 @@ class PrivateOpsReadModel:
     def _fallback_timestamp(self) -> str:
         target = self.records_dir if self.records_dir.exists() else self.root
         return datetime.fromtimestamp(target.stat().st_mtime, tz=UTC).isoformat()
+
+    def _count_files(self, folder: Path, patterns: list[str]) -> int:
+        if not folder.exists():
+            return 0
+        return sum(1 for pattern in patterns for path in folder.rglob(pattern) if path.is_file())
+
+    def _legacy_db_count(self) -> int:
+        data_dir = self.records_dir.parent / "data"
+        if not data_dir.exists():
+            return 0
+        return sum(
+            1
+            for path in data_dir.rglob("*")
+            if path.is_file() and path.suffix.lower() in {".sqlite", ".sqlite3", ".db"}
+        )

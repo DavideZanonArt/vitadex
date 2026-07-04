@@ -21,6 +21,28 @@ export type TimelineEvent = {
   entityKind?: EntityKind | 'log'
 }
 
+export type RuntimeEntry = {
+  id: string
+  label: string
+  format: string
+  scope?: string
+  role: string
+  location: string
+  count: number
+  status: string
+}
+
+export type RuntimeArchitecture = {
+  doctor: {
+    ok: boolean
+    records: number
+    issues: number
+    legacyDbFiles: number
+  }
+  sourceOfTruth: RuntimeEntry[]
+  serviceFiles: RuntimeEntry[]
+}
+
 export type DashboardSnapshot = {
   generatedAt: string
   summary: {
@@ -34,6 +56,7 @@ export type DashboardSnapshot = {
   }
   priorities: UnifiedItem[]
   timeline: TimelineEvent[]
+  runtime: RuntimeArchitecture
   health: {
     mode: 'read_only'
     realtime: 'connected' | 'degraded' | 'polling'

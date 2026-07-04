@@ -115,8 +115,26 @@ def test_dashboard_snapshot_exposes_summary(tmp_path: Path) -> None:
     assert payload["summary"]["pendingApprovals"] == 1
     assert payload["summary"]["dueFollowups"] == 1
     assert payload["health"]["mode"] == "read_only"
+    assert payload["runtime"]["doctor"]["ok"] is True
+    assert payload["runtime"]["sourceOfTruth"][0]["location"] == "records/"
     assert payload["priorities"]
     assert payload["timeline"]
+
+
+def test_runtime_endpoint_exposes_local_architecture_without_absolute_paths(tmp_path: Path) -> None:
+    records_dir = tmp_path / "records"
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir)
+
+    response = client.get("/api/runtime")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["doctor"]["ok"] is True
+    assert {item["id"] for item in payload["sourceOfTruth"]} == {"records", "memory"}
+    assert {item["id"] for item in payload["serviceFiles"]} >= {"indexes", "events", "config", "schemas", "exports"}
+    serialized = response.text
+    assert str(tmp_path) not in serialized
 
 
 def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:

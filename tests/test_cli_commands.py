@@ -29,6 +29,8 @@ def test_cli_main_private_ops_workflow(tmp_path):
 
     assert "Safe mode enabled" in _invoke(runner, root, ["init"]).output
     assert "Markdown memory" in _invoke(runner, root, ["init"]).output
+    for folder in ["events", "config", "schemas", "exports"]:
+        assert (root / folder).exists()
 
     memory_output = _invoke(
         runner,

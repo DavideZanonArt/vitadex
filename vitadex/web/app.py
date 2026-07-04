@@ -36,7 +36,7 @@ def create_web_app(
     app.state.access_token = session_token
 
     def get_conn() -> Generator[MarkdownRecordStore, None, None]:
-    conn = connect(settings.records_dir, events_dir=settings.events_dir)
+        conn = connect(settings.records_dir, events_dir=settings.events_dir)
         init_records(conn)
         try:
             yield conn
@@ -44,7 +44,17 @@ def create_web_app(
             conn.close()
 
     def get_read_model(conn: MarkdownRecordStore = Depends(get_conn)) -> PrivateOpsReadModel:
-        return PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
+        return PrivateOpsReadModel(
+            conn,
+            settings.state_root,
+            settings.records_dir,
+            memory_dir=settings.memory_dir,
+            workspace_dir=settings.workspace_dir,
+            events_dir=settings.events_dir,
+            config_dir=settings.config_dir,
+            schemas_dir=settings.schemas_dir,
+            exports_dir=settings.exports_dir,
+        )
 
     def get_knowledge_index() -> KnowledgeIndex:
         return KnowledgeIndex(
@@ -107,7 +117,17 @@ def create_web_app(
             conn = connect(settings.records_dir, events_dir=settings.events_dir)
             init_records(conn)
             try:
-                read_model = PrivateOpsReadModel(conn, settings.state_root, settings.records_dir)
+                read_model = PrivateOpsReadModel(
+                    conn,
+                    settings.state_root,
+                    settings.records_dir,
+                    memory_dir=settings.memory_dir,
+                    workspace_dir=settings.workspace_dir,
+                    events_dir=settings.events_dir,
+                    config_dir=settings.config_dir,
+                    schemas_dir=settings.schemas_dir,
+                    exports_dir=settings.exports_dir,
+                )
                 async for chunk in stream_dashboard(read_model, once=once):
                     yield chunk
             finally:
@@ -135,6 +155,10 @@ def create_web_app(
                 "signature": read_model.snapshot_signature(),
             }
         )
+
+    @app.get("/api/runtime", dependencies=[Depends(require_web_access)])
+    def runtime(read_model: PrivateOpsReadModel = Depends(get_read_model)) -> dict[str, object]:
+        return read_model.runtime_architecture()
 
     frontend_dist = settings.root / "dashboard-web" / "dist"
     if frontend_dist.exists():
@@ -169,6 +193,10 @@ def _resolve_settings(*, root: Path | None, state_root: Path | None, records_dir
     logs_dir = effective_state_root / settings.logs_dir.name
     memory_dir = effective_state_root / settings.memory_dir.name
     workspace_dir = effective_state_root / settings.workspace_dir.name
+    events_dir = effective_state_root / settings.events_dir.name
+    config_dir = effective_state_root / settings.config_dir.name
+    schemas_dir = effective_state_root / settings.schemas_dir.name
+    exports_dir = effective_state_root / settings.exports_dir.name
     effective_records_dir = (effective_state_root / settings.records_dir.name) if records_dir is None else records_dir.resolve()
     if records_dir is None:
         return Settings(
@@ -179,6 +207,10 @@ def _resolve_settings(*, root: Path | None, state_root: Path | None, records_dir
             memory_dir=memory_dir,
             workspace_dir=workspace_dir,
             records_dir=effective_records_dir,
+            events_dir=events_dir,
+            config_dir=config_dir,
+            schemas_dir=schemas_dir,
+            exports_dir=exports_dir,
             safe_mode=settings.safe_mode,
             language=settings.language,
             allowed_root=settings.allowed_root,
@@ -191,6 +223,10 @@ def _resolve_settings(*, root: Path | None, state_root: Path | None, records_dir
         memory_dir=memory_dir,
         workspace_dir=workspace_dir,
         records_dir=effective_records_dir,
+        events_dir=events_dir,
+        config_dir=config_dir,
+        schemas_dir=schemas_dir,
+        exports_dir=exports_dir,
         safe_mode=settings.safe_mode,
         language=settings.language,
         allowed_root=settings.allowed_root,

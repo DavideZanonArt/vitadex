@@ -98,6 +98,8 @@ Automated workflows should update record files through VitaDex commands so state
 - Local runtime paths are ignored and documented as non-publishable.
 - Codex harness execution defaults to `dry_run` and `fail_closed`.
 - The web dashboard is local-first and guarded by a generated access token.
+- The browser dashboard is a read-only runtime map over Markdown records,
+  generated indexes, JSONL events, local config, schemas, and exports.
 
 ## Codex Integration
 

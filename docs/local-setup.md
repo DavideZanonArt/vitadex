@@ -27,6 +27,10 @@ VITADEX_MEMORY_DIR=~/.vitadex/memory
 VITADEX_LOG_DIR=~/.vitadex/logs
 VITADEX_WORKSPACE_DIR=~/.vitadex/workspace
 VITADEX_RECORDS_DIR=~/.vitadex/records
+VITADEX_EVENTS_DIR=~/.vitadex/events
+VITADEX_CONFIG_DIR=~/.vitadex/config
+VITADEX_SCHEMAS_DIR=~/.vitadex/schemas
+VITADEX_EXPORTS_DIR=~/.vitadex/exports
 ```
 
 ## 4. Initialize the runtime
@@ -63,3 +67,5 @@ To use Codex on top of your local instance:
 - let Codex operate only on the public core and the local runtime
 
 Vedi anche `docs/codex-local-workflow.md`.
+
+For the local browser concept, see `docs/local-browser-dashboard.md`.

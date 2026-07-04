@@ -8,6 +8,11 @@ runtime:
   memory_dir: ~/.vitadex/memory
   logs_dir: ~/.vitadex/logs
   workspace_dir: ~/.vitadex/workspace
+  records_dir: ~/.vitadex/records
+  events_dir: ~/.vitadex/events
+  config_dir: ~/.vitadex/config
+  schemas_dir: ~/.vitadex/schemas
+  exports_dir: ~/.vitadex/exports
 separation:
   forbidden_contexts:
     - business repositories

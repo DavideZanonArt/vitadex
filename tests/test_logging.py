@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from vitadex.core.logging import audit
 from vitadex.models.approval import ApprovalRecord
 from vitadex.models.task import TaskRecord
@@ -30,3 +32,14 @@ def test_audit_logs_keep_latest_insert_first_with_same_second_timestamps(conn):
     logs = AuditService(conn).list()
 
     assert [log["id"] for log in logs[:2]] == [second["id"], first["id"]]
+
+
+def test_audit_writes_redacted_jsonl_event_journal(conn):
+    event = audit(conn, "system.snapshot", "Snapshot ready", payload={"secret": "hidden"})
+    event_files = list(conn.events_dir.glob("*.jsonl"))
+
+    assert len(event_files) == 1
+    line = event_files[0].read_text(encoding="utf-8").strip()
+    payload = json.loads(line)
+    assert payload["id"] == event["id"]
+    assert payload["payload"] == {"redacted": True, "type": "dict", "keys": ["secret"]}

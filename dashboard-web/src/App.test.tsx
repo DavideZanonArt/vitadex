@@ -20,6 +20,47 @@ const mockedStore = {
     },
     priorities: [],
     timeline: [],
+    runtime: {
+      doctor: {
+        ok: true,
+        records: 7,
+        issues: 0,
+        legacyDbFiles: 0,
+      },
+      sourceOfTruth: [
+        {
+          id: 'records',
+          label: 'Operational records',
+          format: 'Markdown',
+          scope: 'local',
+          role: 'Tasks and approvals.',
+          location: 'records/',
+          count: 7,
+          status: 'valid',
+        },
+        {
+          id: 'memory',
+          label: 'Curated memory',
+          format: 'Markdown',
+          scope: 'local',
+          role: 'Human-readable context.',
+          location: 'memory/',
+          count: 3,
+          status: 'available',
+        },
+      ],
+      serviceFiles: [
+        {
+          id: 'events',
+          label: 'Event journal',
+          format: 'JSONL',
+          role: 'Append-only audit history.',
+          location: 'events/',
+          count: 1,
+          status: 'available',
+        },
+      ],
+    },
     health: {
       mode: 'read_only' as const,
       realtime: 'connected' as const,
@@ -156,6 +197,21 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { name: /main docs/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /personal context/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /recent workspace/i })).toBeInTheDocument()
+  })
+
+  it('renders the local runtime architecture on the dashboard', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell connection="connected">
+          <AppRoutes />
+        </AppShell>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('heading', { name: /local browser architecture/i })).toBeInTheDocument()
+    expect(screen.getByText('Operational records')).toBeInTheDocument()
+    expect(screen.getByText('Event journal')).toBeInTheDocument()
+    expect(screen.getByText('Doctor clean')).toBeInTheDocument()
   })
 
   it('shows a resilient realtime status when local data exists without a dashboard snapshot timestamp', () => {

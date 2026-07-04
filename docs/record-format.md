@@ -17,6 +17,11 @@ records/
   panels/
   MANIFEST.md
   index.json
+events/
+  2026-07.jsonl
+schemas/
+  record.schema.json
+exports/
 ```
 
 `MANIFEST.md` and `index.json` are generated indexes. They are useful for
@@ -58,6 +63,7 @@ vitadex doctor
 
 Validation checks that record directories exist, frontmatter IDs match
 filenames, frontmatter types match directories, and JSON payloads parse.
+The public payload schema lives at `schemas/record.schema.json`.
 
 `vitadex doctor` also reports legacy local configuration such as old DB path
 environment variables or DB-like files in the local data directory.

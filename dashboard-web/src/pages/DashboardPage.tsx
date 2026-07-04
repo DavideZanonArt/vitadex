@@ -4,6 +4,7 @@ import { EntityDetail } from '@/components/EntityDetail'
 import { KnowledgeDetail } from '@/components/KnowledgeDetail'
 import { KnowledgeList } from '@/components/KnowledgeList'
 import { MetricCard } from '@/components/MetricCard'
+import { RuntimeMap } from '@/components/RuntimeMap'
 import { SectionFrame } from '@/components/SectionFrame'
 import { TimelineFeed } from '@/components/TimelineFeed'
 import { UnifiedList } from '@/components/UnifiedList'
@@ -70,6 +71,14 @@ export default function DashboardPage() {
           <TimelineFeed items={snapshot?.timeline ?? []} />
         </SectionFrame>
       </div>
+
+      <SectionFrame
+        eyebrow="Runtime"
+        title="Local browser architecture"
+        subtitle="Markdown is the source of truth; service files stay derived, append-only, or export-only."
+      >
+        <RuntimeMap runtime={snapshot?.runtime} />
+      </SectionFrame>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <SectionFrame

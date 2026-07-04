@@ -28,6 +28,15 @@ VitaDex uses Markdown as its local storage format.
       fu_abc123.md
     logs/
       log_abc123.md
+    MANIFEST.md
+    index.json
+  events/
+    2026-07.jsonl
+  config/
+    local.yaml
+  schemas/
+    record.schema.json
+  exports/
   workspace/
     panels/
   logs/
@@ -54,6 +63,15 @@ vitadex doctor
 `records validate` checks the Markdown record structure. `records manifest` writes
 derived `MANIFEST.md` and `index.json` files from the record files. `doctor`
 checks the local runtime for invalid records and legacy DB configuration.
+
+## Service File Roles
+
+- `.md` files remain the human-readable source of truth.
+- `.json` files are generated indexes or snapshots.
+- `.jsonl` files are append-only event journals for audit/run history.
+- `.yaml`/`.toml` files are small local configuration surfaces.
+- `.schema.json` files document and validate record payload contracts.
+- `.csv`, `.tsv`, `.ics`, and `.json` under `exports/` are interoperability outputs.
 
 ## Boundary
 

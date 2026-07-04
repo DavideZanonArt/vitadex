@@ -31,7 +31,7 @@ vitadex web
 - Approval queue for all external actions.
 - Persistent follow-ups and audit logs.
 - Generic asset tracking for renewals such as domains, subscriptions, licenses, contracts, and warranties.
-- Read-only CLI and web dashboards.
+- Read-only CLI and local browser dashboards.
 - Exportable and reusable skills.
 - Local Codex harness integration running in `dry_run` and `fail_closed` mode.
 
@@ -112,7 +112,7 @@ The public core can be published, forked, tested, and reviewed. The local runtim
 
 ## Markdown-First Storage
 
-VitaDex treats local Markdown files as the inspectable user-owned layer. Memory lives in curated Markdown files. Operational state lives in one Markdown file per record under `VITADEX_RECORDS_DIR`.
+VitaDex treats local Markdown files as the inspectable user-owned layer. Memory lives in curated Markdown files. Operational state lives in one Markdown file per record under `VITADEX_RECORDS_DIR`. Lightweight service files support that model: generated `.json` indexes, append-only `.jsonl` event journals, small `.yaml`/`.toml` configs, `.schema.json` contracts, and export-only `.csv`/`.ics`/`.json` files.
 
 You can rebuild memory record files from Markdown:
 
@@ -124,6 +124,8 @@ vitadex doctor
 ```
 
 If the records directory is deleted, `vitadex init` recreates the structure. Markdown memory remains the file surface you can inspect, edit, diff, and back up with normal filesystem tools. See `docs/storage.md` and `docs/record-format.md` for the current storage contract.
+
+The local browser dashboard is a read-only observability layer over this filesystem model. See `docs/local-browser-dashboard.md`.
 
 ## Quickstart
 
