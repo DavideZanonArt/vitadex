@@ -14,7 +14,7 @@ export function KnowledgeList({ items, selectedId, emptyLabel, onSelect }: Knowl
   }
 
   return (
-    <div className="space-y-3">
+    <div className="max-h-[44rem] space-y-3 overflow-y-auto pr-1">
       {items.map((item) => (
         <KnowledgeCard key={item.id} item={item} isSelected={selectedId === item.id} onSelect={onSelect} />
       ))}

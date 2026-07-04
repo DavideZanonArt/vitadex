@@ -42,13 +42,15 @@ describe('content density', () => {
       path: 'docs/superpowers/specs/2026-06-21-unified-dashboard-knowledge-hub-design.md',
       updatedAt: '2026-06-21T10:00:00+00:00',
       tags: ['public', 'docs'],
-      preview: 'A compact preview.',
+      preview: '# A compact `preview` with [internal link](#section).',
     }
 
     render(<KnowledgeCard item={item} onSelect={vi.fn()} />)
 
     expect(screen.getByText('2026-06-21-unified-dashboard-knowledge-hub-design.md')).toBeInTheDocument()
     expect(screen.queryByText(item.path)).not.toBeInTheDocument()
+    expect(screen.getByText('A compact preview with internal link.')).toBeInTheDocument()
+    expect(screen.queryByText(/#/)).not.toBeInTheDocument()
   })
 
   it('surfaces key entity fields before the raw payload dump', () => {

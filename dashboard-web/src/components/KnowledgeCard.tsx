@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 
 import { ScopeBadge } from '@/components/ScopeBadge'
-import { cn, compactPath, compactText } from '@/lib/utils'
+import { cleanMarkdownPreview, cn, compactPath, compactText } from '@/lib/utils'
 import type { KnowledgeItem } from '@/types'
 
 type KnowledgeCardProps = {
@@ -11,6 +11,8 @@ type KnowledgeCardProps = {
 }
 
 export function KnowledgeCard({ item, isSelected = false, onSelect }: KnowledgeCardProps) {
+  const readablePreview = compactText(cleanMarkdownPreview(item.preview), 170)
+
   return (
     <button
       type="button"
@@ -33,7 +35,7 @@ export function KnowledgeCard({ item, isSelected = false, onSelect }: KnowledgeC
         </div>
         <ArrowUpRight className="mt-1 h-4 w-4 text-black/25" />
       </div>
-      <p className="mt-3 line-clamp-3 text-sm leading-6 text-black/48">{compactText(item.preview, 170)}</p>
+      <p className="mt-3 line-clamp-3 text-sm leading-6 text-black/48">{readablePreview}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {item.tags.slice(0, 3).map((tag) => (

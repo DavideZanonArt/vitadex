@@ -15,6 +15,19 @@ export function compactText(value: string, maxLength = 160) {
   return `${normalized.slice(0, maxLength).trimEnd()}...`
 }
 
+export function cleanMarkdownPreview(value: string) {
+  return value
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/^\s*\d+[.)]\s+/gm, '')
+    .replace(/[*_>|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function compactPath(path: string) {
   const segments = path.split('/').filter(Boolean)
   return segments.at(-1) ?? path
