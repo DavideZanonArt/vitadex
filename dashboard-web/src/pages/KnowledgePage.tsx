@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { BookOpenText, FileText, FolderClock, Search } from 'lucide-react'
 
 import { KnowledgeDetail } from '@/components/KnowledgeDetail'
@@ -12,6 +12,8 @@ const scopes = ['all', 'public', 'personal'] as const
 const sources = ['all', 'docs', 'memory', 'workspace'] as const
 
 export default function KnowledgePage() {
+  const readerRef = useRef<HTMLDivElement>(null)
+  const libraryRef = useRef<HTMLDivElement>(null)
   const knowledgeSnapshot = useOpsStore((state) => state.knowledgeSnapshot)
   const knowledgeItems = useOpsStore((state) => state.knowledgeItems)
   const selectedKnowledgeItem = useOpsStore((state) => state.selectedKnowledgeItem)
@@ -76,6 +78,30 @@ export default function KnowledgePage() {
         .sort((a, b) => b.score - a.score)
         .map(({ item }) => item)
     : []
+  const scrollToReader = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      readerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, [])
+  const scrollToLibrary = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, [])
+  const openKnowledgeItem = useCallback(
+    async (item: KnowledgeItem) => {
+      await selectKnowledgeItem(item.id)
+      scrollToReader()
+    },
+    [scrollToReader, selectKnowledgeItem],
+  )
+  const filterKnowledge = useCallback(
+    (filters: Partial<typeof knowledgeFilters>) => {
+      setKnowledgeFilters(filters)
+      scrollToLibrary()
+    },
+    [scrollToLibrary, setKnowledgeFilters],
+  )
 
   return (
     <div className="space-y-6">
@@ -98,10 +124,30 @@ export default function KnowledgePage() {
       </section>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Total signals" value={counts?.total ?? 0} note="Approved files currently readable." />
-        <MetricCard label="Public model" value={counts?.public ?? 0} note="Safe docs and workflows." />
-        <MetricCard label="Memory" value={counts?.memory ?? 0} note="Private durable context." />
-        <MetricCard label="Workspace" value={counts?.workspace ?? 0} note="Current notes and outputs." />
+        <MetricCard
+          label="Total signals"
+          value={counts?.total ?? 0}
+          note="Approved files currently readable."
+          onClick={() => filterKnowledge({ scope: 'all', source: 'all', search: '' })}
+        />
+        <MetricCard
+          label="Public model"
+          value={counts?.public ?? 0}
+          note="Safe docs and workflows."
+          onClick={() => filterKnowledge({ scope: 'public', source: 'docs', search: '' })}
+        />
+        <MetricCard
+          label="Memory"
+          value={counts?.memory ?? 0}
+          note="Private durable context."
+          onClick={() => filterKnowledge({ scope: 'personal', source: 'memory', search: '' })}
+        />
+        <MetricCard
+          label="Workspace"
+          value={counts?.workspace ?? 0}
+          note="Current notes and outputs."
+          onClick={() => filterKnowledge({ scope: 'personal', source: 'workspace', search: '' })}
+        />
       </div>
 
       <SectionFrame
@@ -129,7 +175,8 @@ export default function KnowledgePage() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => void selectKnowledgeItem(item.id)}
+                    aria-label={`Open layer item: ${item.title}`}
+                    onClick={() => void openKnowledgeItem(item)}
                     className="block w-full rounded-2xl border border-black/6 bg-white/64 px-3 py-3 text-left text-sm text-black/62 transition hover:border-black/14 hover:text-black/80"
                   >
                     {item.title}
@@ -143,60 +190,64 @@ export default function KnowledgePage() {
       </SectionFrame>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <SectionFrame
-          eyebrow="Library"
-          title="Browse the approved reading list"
-          subtitle="Use this when you want to move from the map into the full local index."
-        >
-          <div className="mb-5 space-y-3">
-            <label className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm text-black/58 transition focus-within:border-black/20">
-              <Search className="h-4 w-4 text-black/30" />
-              <input
-                value={knowledgeFilters.search}
-                onChange={(event) => setKnowledgeFilters({ search: event.target.value })}
-                placeholder="Search title, preview, path, or tag"
-                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-black/34"
-              />
-            </label>
-            <div className="grid gap-3 md:grid-cols-2">
-              <select
-                value={knowledgeFilters.scope}
-                onChange={(event) => setKnowledgeFilters({ scope: event.target.value as typeof knowledgeFilters.scope })}
-                className="rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm outline-none"
-              >
-                {scopes.map((scope) => (
-                  <option key={scope} value={scope}>
-                    {scope === 'all' ? 'All scopes' : scope}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={knowledgeFilters.source}
-                onChange={(event) => setKnowledgeFilters({ source: event.target.value as typeof knowledgeFilters.source })}
-                className="rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm outline-none"
-              >
-                {sources.map((source) => (
-                  <option key={source} value={source}>
-                    {source === 'all' ? 'All sources' : source}
-                  </option>
-                ))}
-              </select>
+        <div ref={libraryRef}>
+          <SectionFrame
+            eyebrow="Library"
+            title="Browse the approved reading list"
+            subtitle="Use this when you want to move from the map into the full local index."
+          >
+            <div className="mb-5 space-y-3">
+              <label className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm text-black/58 transition focus-within:border-black/20">
+                <Search className="h-4 w-4 text-black/30" />
+                <input
+                  value={knowledgeFilters.search}
+                  onChange={(event) => setKnowledgeFilters({ search: event.target.value })}
+                  placeholder="Search title, preview, path, or tag"
+                  className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-black/34"
+                />
+              </label>
+              <div className="grid gap-3 md:grid-cols-2">
+                <select
+                  value={knowledgeFilters.scope}
+                  onChange={(event) => setKnowledgeFilters({ scope: event.target.value as typeof knowledgeFilters.scope })}
+                  className="rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm outline-none"
+                >
+                  {scopes.map((scope) => (
+                    <option key={scope} value={scope}>
+                      {scope === 'all' ? 'All scopes' : scope}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={knowledgeFilters.source}
+                  onChange={(event) => setKnowledgeFilters({ source: event.target.value as typeof knowledgeFilters.source })}
+                  className="rounded-2xl border border-black/10 bg-[var(--paper-strong)] px-4 py-3 text-sm outline-none"
+                >
+                  {sources.map((source) => (
+                    <option key={source} value={source}>
+                      {source === 'all' ? 'All sources' : source}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-          </div>
 
-          <KnowledgeList
-            items={knowledgeItems}
-            selectedId={visibleSelectedKnowledgeItem?.id}
-            emptyLabel="No knowledge item matches the current filters."
-            onSelect={(item) => void selectKnowledgeItem(item.id)}
+            <KnowledgeList
+              items={knowledgeItems}
+              selectedId={visibleSelectedKnowledgeItem?.id}
+              emptyLabel="No knowledge item matches the current filters."
+              onSelect={(item) => void openKnowledgeItem(item)}
+            />
+          </SectionFrame>
+        </div>
+
+        <div ref={readerRef}>
+          <KnowledgeDetail
+            item={visibleSelectedKnowledgeItem}
+            relatedItems={relatedKnowledgeItems}
+            onSelectRelated={(item) => void openKnowledgeItem(item)}
           />
-        </SectionFrame>
-
-        <KnowledgeDetail
-          item={visibleSelectedKnowledgeItem}
-          relatedItems={relatedKnowledgeItems}
-          onSelectRelated={(item) => void selectKnowledgeItem(item.id)}
-        />
+        </div>
       </div>
     </div>
   )

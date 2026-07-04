@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import KnowledgePage from '@/pages/KnowledgePage'
@@ -165,5 +165,27 @@ describe('selection sync', () => {
 
     expect(screen.getByText('No knowledge item matches the current filters.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No document selected' })).toBeInTheDocument()
+  })
+
+  it('opens a knowledge item and scrolls the reader into view when a card is clicked', async () => {
+    const requestAnimationFrameMock = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0)
+      return 1
+    })
+    const scrollIntoViewMock = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoViewMock
+    Object.assign(currentState, {
+      knowledgeItems: [makeKnowledgeItem('item-visible', 'Visible item')],
+      selectedKnowledgeItem: makeKnowledgeContent('item-visible', 'Visible item'),
+    })
+
+    render(<KnowledgePage />)
+    fireEvent.click(screen.getByRole('button', { name: /visible item/i }))
+
+    await waitFor(() => {
+      expect(selectKnowledgeItemMock).toHaveBeenCalledWith('item-visible')
+    })
+    expect(scrollIntoViewMock).toHaveBeenCalled()
+    requestAnimationFrameMock.mockRestore()
   })
 })

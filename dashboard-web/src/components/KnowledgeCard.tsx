@@ -16,6 +16,7 @@ export function KnowledgeCard({ item, isSelected = false, onSelect }: KnowledgeC
   return (
     <button
       type="button"
+      aria-label={`Open reader: ${item.title}`}
       onClick={() => onSelect(item)}
       className={cn(
         'w-full rounded-[24px] border px-4 py-4 text-left transition',
