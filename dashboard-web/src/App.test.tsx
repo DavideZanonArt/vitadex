@@ -27,6 +27,20 @@ const mockedStore = {
         issues: 0,
         legacyDbFiles: 0,
       },
+      browserContract: [
+        {
+          id: 'read-only',
+          label: 'Read-only browser',
+          status: 'enforced',
+          description: 'The browser renders local state without writing records.',
+        },
+        {
+          id: 'no-sqlite',
+          label: 'Markdown-only runtime',
+          status: 'active',
+          description: 'SQLite is treated as a legacy migration source.',
+        },
+      ],
       sourceOfTruth: [
         {
           id: 'records',
@@ -65,7 +79,7 @@ const mockedStore = {
       mode: 'read_only' as const,
       realtime: 'connected' as const,
       source: 'local_markdown' as const,
-      workspaceRoot: '/tmp/vitadex-demo/workspace',
+      workspace: 'connected' as const,
     },
   },
   knowledgeSnapshot: {
@@ -210,6 +224,9 @@ describe('App routes', () => {
     )
 
     expect(screen.getByRole('heading', { name: /local browser architecture/i })).toBeInTheDocument()
+    expect(screen.getByText('Local browser contract')).toBeInTheDocument()
+    expect(screen.getByText('Read-only browser')).toBeInTheDocument()
+    expect(screen.getByText('Markdown-only runtime')).toBeInTheDocument()
     expect(screen.getByText('Operational records')).toBeInTheDocument()
     expect(screen.getByText('Event journal')).toBeInTheDocument()
     expect(screen.getByText('Doctor clean')).toBeInTheDocument()

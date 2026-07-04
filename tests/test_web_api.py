@@ -115,10 +115,13 @@ def test_dashboard_snapshot_exposes_summary(tmp_path: Path) -> None:
     assert payload["summary"]["pendingApprovals"] == 1
     assert payload["summary"]["dueFollowups"] == 1
     assert payload["health"]["mode"] == "read_only"
+    assert payload["health"]["workspace"] == "connected"
     assert payload["runtime"]["doctor"]["ok"] is True
+    assert payload["runtime"]["browserContract"]
     assert payload["runtime"]["sourceOfTruth"][0]["location"] == "records/"
     assert payload["priorities"]
     assert payload["timeline"]
+    assert str(tmp_path) not in response.text
 
 
 def test_runtime_endpoint_exposes_local_architecture_without_absolute_paths(tmp_path: Path) -> None:
@@ -131,6 +134,7 @@ def test_runtime_endpoint_exposes_local_architecture_without_absolute_paths(tmp_
     assert response.status_code == 200
     payload = response.json()
     assert payload["doctor"]["ok"] is True
+    assert {item["id"] for item in payload["browserContract"]} >= {"read-only", "loopback", "private-paths", "no-sqlite"}
     assert {item["id"] for item in payload["sourceOfTruth"]} == {"records", "memory"}
     assert {item["id"] for item in payload["serviceFiles"]} >= {"indexes", "events", "config", "schemas", "exports"}
     serialized = response.text
