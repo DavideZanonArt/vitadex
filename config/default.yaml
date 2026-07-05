@@ -1,18 +1,18 @@
-project: vitadex
+project: myhacks
 language: it
 safe_mode: true
 records: records
 runtime:
-  state_root: ~/.vitadex
-  data_dir: ~/.vitadex/data
-  memory_dir: ~/.vitadex/memory
-  logs_dir: ~/.vitadex/logs
-  workspace_dir: ~/.vitadex/workspace
-  records_dir: ~/.vitadex/records
-  events_dir: ~/.vitadex/events
-  config_dir: ~/.vitadex/config
-  schemas_dir: ~/.vitadex/schemas
-  exports_dir: ~/.vitadex/exports
+  state_root: ~/.myhacks
+  data_dir: ~/.myhacks/data
+  memory_dir: ~/.myhacks/memory
+  logs_dir: ~/.myhacks/logs
+  workspace_dir: ~/.myhacks/workspace
+  records_dir: ~/.myhacks/records
+  events_dir: ~/.myhacks/events
+  config_dir: ~/.myhacks/config
+  schemas_dir: ~/.myhacks/schemas
+  exports_dir: ~/.myhacks/exports
 separation:
   forbidden_contexts:
     - business repositories

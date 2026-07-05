@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from vitadex.core.records import clear
-from vitadex.models.memory import MemoryRecord
+from myhacks.core.records import clear
+from myhacks.models.memory import MemoryRecord
 
 
 def test_memory_add_search_deactivate(memory):

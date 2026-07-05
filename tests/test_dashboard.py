@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from vitadex.models.task import TaskRecord
-from vitadex.services.dashboard_service import DashboardService
+from myhacks.models.task import TaskRecord
+from myhacks.services.dashboard_service import DashboardService
 
 
 def test_dashboard_output(conn, tasks):
@@ -14,5 +14,5 @@ def test_dashboard_output(conn, tasks):
         )
     )
     output = DashboardService(conn).render()
-    assert "VITADEX DASHBOARD" in output
+    assert "MYHACKS DASHBOARD" in output
     assert "Find a 6-month rental" in output

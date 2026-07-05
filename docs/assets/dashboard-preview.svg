@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
-  <title id="title">VitaDex dashboard preview</title>
-  <desc id="desc">A stylized preview of the VitaDex local dashboard with tasks, approvals, memory, and follow-ups.</desc>
+  <title id="title">MyHacks dashboard preview</title>
+  <desc id="desc">A stylized preview of the MyHacks local dashboard with tasks, approvals, memory, and follow-ups.</desc>
   <rect width="1200" height="720" fill="#f7f8fb"/>
   <rect x="48" y="40" width="1104" height="640" rx="8" fill="#ffffff" stroke="#d7dce5"/>
   <rect x="48" y="40" width="1104" height="72" rx="8" fill="#1f2937"/>
-  <text x="84" y="86" fill="#ffffff" font-family="Arial, sans-serif" font-size="28" font-weight="700">VitaDex</text>
+  <text x="84" y="86" fill="#ffffff" font-family="Arial, sans-serif" font-size="28" font-weight="700">MyHacks</text>
   <text x="214" y="86" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">local personal OS, safe by default</text>
   <rect x="940" y="62" width="168" height="28" rx="4" fill="#0f766e"/>
   <text x="964" y="82" fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700">READ-ONLY MODE</text>

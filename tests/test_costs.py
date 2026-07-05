@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from vitadex.costs.budget import UsageLog
-from vitadex.costs.optimizer import CostOptimizer
-from vitadex.costs.policy import budget_for_profile
-from vitadex.costs.usage_log import UsageLogService
-from vitadex.models.task import TaskRecord
+from myhacks.costs.budget import UsageLog
+from myhacks.costs.optimizer import CostOptimizer
+from myhacks.costs.policy import budget_for_profile
+from myhacks.costs.usage_log import UsageLogService
+from myhacks.models.task import TaskRecord
 
 
 def test_trivial_task_gets_low_budget(tasks):

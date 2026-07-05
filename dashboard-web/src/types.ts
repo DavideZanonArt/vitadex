@@ -128,3 +128,19 @@ export type KnowledgeSnapshot = {
 export type KnowledgeContent = KnowledgeItem & {
   content: string
 }
+
+export type WorkspaceApp = {
+  id: string
+  title: string
+  path: string
+  url: string
+  updatedAt: string
+  scope: 'personal'
+  source: 'workspace'
+  kind: 'app'
+}
+
+export type WorkspaceAppsResponse = {
+  items: WorkspaceApp[]
+  count: number
+}

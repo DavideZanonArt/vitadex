@@ -19,7 +19,7 @@ jobs:
       - name: Ruff
         run: ruff check .
       - name: Mypy
-        run: mypy vitadex
+        run: mypy myhacks
       - name: Pytest
         run: pytest
       - name: Detect secrets audit

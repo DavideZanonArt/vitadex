@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from vitadex.models.action import ActionRequest
-from vitadex.models.approval import ApprovalRecord
-from vitadex.services.action_gateway import ActionGateway
-from vitadex.services.approval_service import ApprovalService
-from vitadex.tools.gmail import GmailTool
+from myhacks.models.action import ActionRequest
+from myhacks.models.approval import ApprovalRecord
+from myhacks.services.action_gateway import ActionGateway
+from myhacks.services.approval_service import ApprovalService
+from myhacks.tools.gmail import GmailTool
 
 
 def test_gateway_rejects_external_action_without_approved_matching_approval(conn):

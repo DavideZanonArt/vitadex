@@ -1,6 +1,6 @@
 # Early Feedback
 
-VitaDex is in an early open-source stage. The most useful feedback is concrete, reproducible, and safe to share publicly.
+MyHacks is in an early open-source stage. The most useful feedback is concrete, reproducible, and safe to share publicly.
 
 ## Where To Give Feedback
 
@@ -10,29 +10,29 @@ VitaDex is in an early open-source stage. The most useful feedback is concrete, 
 
 Start here:
 
-- Discussion: [What should a local-first personal OS for Codex remember?](https://github.com/DavideZanonArt/vitadex/discussions/10)
-- Issues: [open issues](https://github.com/DavideZanonArt/vitadex/issues)
+- Discussion: [What should a local-first personal OS for Codex remember?](https://github.com/DavideZanonArt/myhacks/discussions/10)
+- Issues: [open issues](https://github.com/DavideZanonArt/myhacks/issues)
 
 ## Useful Feedback Questions
 
 - Is the product promise clear in the first minute?
-- Does the anonymous demo explain why VitaDex exists?
+- Does the anonymous demo explain why MyHacks exists?
 - Which concept is confusing: memory, task, approval, workflow, or follow-up?
 - Which setup step feels unnecessary or fragile?
 - Would you use this with Codex or another agentic coding tool?
 - What should require explicit human approval?
-- What should never be stored in VitaDex?
+- What should never be stored in MyHacks?
 
 ## Demo Feedback
 
 Before giving demo feedback, try:
 
 ```bash
-vitadex init
-vitadex demo seed
-vitadex dashboard
-vitadex approvals list
-vitadex followups list
+myhacks init
+myhacks demo seed
+myhacks dashboard
+myhacks approvals list
+myhacks followups list
 ```
 
 Good demo feedback includes:

@@ -1,6 +1,6 @@
 # Glossary
 
-This glossary defines the public-safe terms used across VitaDex docs and issues.
+This glossary defines the public-safe terms used across MyHacks docs and issues.
 
 ## Public Core
 
@@ -10,7 +10,7 @@ The public core must not contain real personal data, secrets, private logs, priv
 
 ## Private Runtime
 
-The untracked local state used by a VitaDex user: real Markdown memory, tasks, logs, workspace files, local overrides, and structured Markdown records.
+The untracked local state used by a MyHacks user: real Markdown memory, tasks, logs, workspace files, local overrides, and structured Markdown records.
 
 The private runtime should live outside version control.
 
@@ -22,7 +22,7 @@ The human-readable local files that store inspectable user-owned context. These 
 
 The untracked local Markdown files used for dashboard read models, audit logs, approvals, follow-ups, and stateful workflows.
 
-The records are local-only. Memory records can be rebuilt from curated memory Markdown with `vitadex records rebuild-memory`.
+The records are local-only. Memory records can be rebuilt from curated memory Markdown with `myhacks records rebuild-memory`.
 
 ## Memory
 
@@ -46,7 +46,7 @@ Public workflows must use synthetic examples.
 
 A review item for an external or sensitive action.
 
-VitaDex should draft and track actions that need human review instead of silently executing them.
+MyHacks should draft and track actions that need human review instead of silently executing them.
 
 ## Follow-Up
 

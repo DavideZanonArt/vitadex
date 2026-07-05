@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ArrowUpRight, MonitorUp } from 'lucide-react'
 
 import { EntityDetail } from '@/components/EntityDetail'
 import { KnowledgeDetail } from '@/components/KnowledgeDetail'
@@ -13,6 +14,7 @@ import { useOpsStore } from '@/store/useOpsStore'
 export default function DashboardPage() {
   const snapshot = useOpsStore((state) => state.snapshot)
   const knowledgeSnapshot = useOpsStore((state) => state.knowledgeSnapshot)
+  const workspaceApps = useOpsStore((state) => state.workspaceApps)
   const selectedEntity = useOpsStore((state) => state.selectedEntity)
   const selectedKnowledgeItem = useOpsStore((state) => state.selectedKnowledgeItem)
   const refreshAll = useOpsStore((state) => state.refreshAll)
@@ -78,6 +80,42 @@ export default function DashboardPage() {
         subtitle="Markdown is the source of truth; service files stay derived, append-only, or export-only."
       >
         <RuntimeMap runtime={snapshot?.runtime} />
+      </SectionFrame>
+
+      <SectionFrame
+        eyebrow="Workspace"
+        title="Private workspace apps"
+        subtitle="Local HTML tools served read-only from approved workspace app folders."
+      >
+        {workspaceApps.length ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {workspaceApps.map((app) => (
+              <a
+                key={app.id}
+                href={app.url}
+                target="_blank"
+                rel="noreferrer"
+                className="group rounded-[24px] border border-black/8 bg-[var(--paper-strong)] p-5 transition hover:border-black/15 hover:bg-white"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-black/60 shadow-sm">
+                    <MonitorUp className="h-4 w-4" />
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-black/25 transition group-hover:text-black/55" />
+                </div>
+                <h3 className="mt-5 text-base font-medium text-black/78">{app.title}</h3>
+                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-black/35">{app.path}</p>
+                <p className="mt-4 text-sm leading-6 text-black/48">
+                  Open this private local tool in a separate read-only dashboard tab.
+                </p>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-[24px] border border-dashed border-black/10 bg-black/[0.02] p-6 text-sm text-black/45">
+            No private workspace apps found yet.
+          </div>
+        )}
       </SectionFrame>
 
       <div className="grid gap-6 xl:grid-cols-3">

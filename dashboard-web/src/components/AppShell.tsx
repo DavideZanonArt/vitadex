@@ -38,10 +38,10 @@ export function AppShell({ children, connection, generatedAt, hasLocalData = fal
       <div className="mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 gap-8 px-5 py-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:px-8">
         <aside className="rounded-[32px] border border-black/8 bg-white/78 p-6 shadow-[0_30px_70px_rgba(19,19,18,0.05)] backdrop-blur">
           <div className="border-b border-black/6 pb-6">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-black/35">VitaDex</p>
+            <p className="text-[11px] uppercase tracking-[0.26em] text-black/35">MyHacks</p>
             <h1 className="mt-3 font-serif text-[2rem] leading-none text-black/85">Local observatory</h1>
             <p className="mt-3 text-sm leading-6 text-black/45">
-              Editorial read-only view connected to the live signals from your VitaDex.
+              Editorial read-only view connected to the live signals from your MyHacks.
             </p>
           </div>
 

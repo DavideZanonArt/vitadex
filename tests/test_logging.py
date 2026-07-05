@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import json
 
-from vitadex.core.logging import audit
-from vitadex.models.approval import ApprovalRecord
-from vitadex.models.task import TaskRecord
-from vitadex.services.approval_service import ApprovalService
-from vitadex.services.audit_service import AuditService
-from vitadex.services.planning_service import PlanningService
+from myhacks.core.logging import audit
+from myhacks.models.approval import ApprovalRecord
+from myhacks.models.task import TaskRecord
+from myhacks.services.approval_service import ApprovalService
+from myhacks.services.audit_service import AuditService
+from myhacks.services.planning_service import PlanningService
 
 
 def test_logging_of_planning_and_approval(conn, memory, tasks):

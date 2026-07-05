@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from vitadex.core.records import MarkdownRecordStore, connect, init_records
-from vitadex.services.memory_service import MemoryService
-from vitadex.services.task_service import TaskService
+from myhacks.core.records import MarkdownRecordStore, connect, init_records
+from myhacks.services.memory_service import MemoryService
+from myhacks.services.task_service import TaskService
 
 
 @pytest.fixture()

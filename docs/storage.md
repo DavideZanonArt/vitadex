@@ -1,11 +1,11 @@
 # Storage
 
-VitaDex uses Markdown as its local storage format.
+MyHacks uses Markdown as its local storage format.
 
 ## Contract
 
 - Memory files are the main human-owned surface for decisions, preferences, classified notes, and durable context.
-- Operational records are stored as Markdown files under `VITADEX_RECORDS_DIR`.
+- Operational records are stored as Markdown files under `MYHACKS_RECORDS_DIR`.
 - Every operational record has readable frontmatter and a fenced JSON payload for reliable round trips.
 - Public examples must stay synthetic.
 - Private runtime files must stay out of Git.
@@ -13,7 +13,7 @@ VitaDex uses Markdown as its local storage format.
 ## Local Layout
 
 ```text
-~/.vitadex/
+~/.myhacks/
   memory/
     MAINMEMORY.md
     PREFERENCES.md
@@ -47,7 +47,7 @@ VitaDex uses Markdown as its local storage format.
 Memory record files can be rebuilt from the memory Markdown files:
 
 ```bash
-vitadex records rebuild-memory
+myhacks records rebuild-memory
 ```
 
 This command clears the generated memory record files and repopulates them from local Markdown. It does not publish, sync, or copy personal data into the repository.
@@ -55,9 +55,9 @@ This command clears the generated memory record files and repopulates them from 
 ## Validation and Indexes
 
 ```bash
-vitadex records validate
-vitadex records manifest
-vitadex doctor
+myhacks records validate
+myhacks records manifest
+myhacks doctor
 ```
 
 `records validate` checks the Markdown record structure. `records manifest` writes
@@ -77,6 +77,6 @@ checks the local runtime for invalid records and legacy DB configuration.
 
 There is no required server or binary state file. The runtime is a structured Markdown directory.
 
-The record files are still machine-managed. Users can inspect and diff them, but automated workflows should update them through VitaDex commands so status transitions remain consistent.
+The record files are still machine-managed. Users can inspect and diff them, but automated workflows should update them through MyHacks commands so status transitions remain consistent.
 
 See `docs/record-format.md` for the exact file format.

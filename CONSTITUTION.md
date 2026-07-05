@@ -1,4 +1,4 @@
-# VitaDex Constitution
+# MyHacks Constitution
 
 ## 1. Identity
 

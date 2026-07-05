@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from vitadex.models.followup import FollowupRecord
-from vitadex.services.followup_service import FollowupService
+from myhacks.models.followup import FollowupRecord
+from myhacks.services.followup_service import FollowupService
 
 
 def test_followup_creation_due_complete(conn):

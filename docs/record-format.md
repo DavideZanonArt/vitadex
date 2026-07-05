@@ -1,7 +1,7 @@
 # Record Format
 
-VitaDex operational state is stored as one Markdown file per record under
-`VITADEX_RECORDS_DIR`.
+MyHacks operational state is stored as one Markdown file per record under
+`MYHACKS_RECORDS_DIR`.
 
 ## Layout
 
@@ -51,21 +51,21 @@ updated_at: 2026-01-01T00:00:00+00:00
 ````
 
 The frontmatter is the readable index. The fenced JSON payload is the reliable
-round-trip representation used by VitaDex services.
+round-trip representation used by MyHacks services.
 
 ## Validation
 
 ```bash
-vitadex records validate
-vitadex records manifest
-vitadex doctor
+myhacks records validate
+myhacks records manifest
+myhacks doctor
 ```
 
 Validation checks that record directories exist, frontmatter IDs match
 filenames, frontmatter types match directories, and JSON payloads parse.
 The public payload schema lives at `schemas/record.schema.json`.
 
-`vitadex doctor` also reports legacy local configuration such as old DB path
+`myhacks doctor` also reports legacy local configuration such as old DB path
 environment variables or DB-like files in the local data directory.
 
 ## Legacy Migration
@@ -73,7 +73,7 @@ environment variables or DB-like files in the local data directory.
 For old local runtimes only:
 
 ```bash
-vitadex migrate sqlite-to-markdown --source ./legacy.sqlite --target ~/.vitadex/records
+myhacks migrate sqlite-to-markdown --source ./legacy.sqlite --target ~/.myhacks/records
 ```
 
 This command imports supported legacy tables into Markdown records and writes a

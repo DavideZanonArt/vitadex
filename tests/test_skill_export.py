@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from vitadex.cli import app
-from vitadex.skills.exporter import SkillExporter
-from vitadex.skills.validator import validate_export_directory, validate_exportable_manifests
+from myhacks.cli import app
+from myhacks.skills.exporter import SkillExporter
+from myhacks.skills.validator import validate_export_directory, validate_exportable_manifests
 
 
 def test_skills_validate():
@@ -17,7 +17,7 @@ def test_export_creates_expected_directory_structure(tmp_path):
     exported = SkillExporter(tmp_path).export("housing_search")
     skill_dir = exported[0]
 
-    assert skill_dir.name == "vitadex-housing-search"
+    assert skill_dir.name == "myhacks-housing-search"
     assert (skill_dir / "skill.yaml").exists()
     assert (skill_dir / "README.md").exists()
     assert (skill_dir / "instructions.md").exists()
@@ -30,7 +30,7 @@ def test_exported_instructions_include_approval_policy(tmp_path):
     instructions = (skill_dir / "instructions.md").read_text(encoding="utf-8")
 
     assert "Approval policy" in instructions
-    assert "Create vitadex approval objects" in instructions
+    assert "Create myhacks approval objects" in instructions
     assert "Do not access business systems" in instructions
 
 
@@ -47,8 +47,8 @@ def test_skill_export_cli(tmp_path):
     result = runner.invoke(
         app,
         ["skills", "export", "--skill", "housing_search", "--target", str(tmp_path)],
-        env={"VITADEX_IGNORE_CONSTITUTION": "true"},
+        env={"MYHACKS_IGNORE_CONSTITUTION": "true"},
     )
 
     assert result.exit_code == 0, result.output
-    assert (tmp_path / "vitadex-housing-search" / "skill.yaml").exists()
+    assert (tmp_path / "myhacks-housing-search" / "skill.yaml").exists()

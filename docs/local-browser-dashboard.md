@@ -1,6 +1,6 @@
 # Local Browser Dashboard
 
-`vitadex web` starts the local browser for an active VitaDex runtime.
+`myhacks web` starts the local browser for an active MyHacks runtime.
 
 The browser is not the source of truth, not a hosted product surface, and not a
 database admin panel. It is a read-only read model over local files: it helps the
@@ -8,7 +8,7 @@ operator inspect what exists, what is stale, and where to continue working.
 
 ## Concept
 
-VitaDex keeps the important layer human-readable:
+MyHacks keeps the important layer human-readable:
 
 - `.md` is the source of truth for memory and operational records.
 - `.json` indexes are generated from Markdown for fast browser reads.
@@ -87,15 +87,15 @@ raw local filesystem inventories.
 ## Run
 
 ```bash
-vitadex init
-vitadex records validate
-vitadex records manifest
-vitadex web
+myhacks init
+myhacks records validate
+myhacks records manifest
+myhacks web
 ```
 
 If the runtime looks stale, regenerate derived files and run the local doctor:
 
 ```bash
-vitadex records manifest
-vitadex doctor
+myhacks records manifest
+myhacks doctor
 ```

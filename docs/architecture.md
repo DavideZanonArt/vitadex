@@ -2,7 +2,7 @@
 
 ## Boundary Model
 
-`vitadex` enforces a clear split between:
+`myhacks` enforces a clear split between:
 
 - versioned public core
 - untracked local runtime
@@ -29,7 +29,7 @@ The runtime contains:
 - structured Markdown records
 - local overrides
 
-The runtime is configured with `.env.local` and `VITADEX_STATE_ROOT`. It should live outside the repository or in ignored local paths. Public code may read from it at runtime, but public commits must never include its contents.
+The runtime is configured with `.env.local` and `MYHACKS_STATE_ROOT`. It should live outside the repository or in ignored local paths. Public code may read from it at runtime, but public commits must never include its contents.
 
 ## Operational Flow
 
@@ -79,17 +79,17 @@ input
 
 ## Storage Contract
 
-VitaDex is Markdown-first for user-owned context. Local Markdown files are the layer a person can inspect, edit, diff, and back up.
+MyHacks is Markdown-first for user-owned context. Local Markdown files are the layer a person can inspect, edit, diff, and back up.
 
-Operational state is also stored as local Markdown records under `VITADEX_RECORDS_DIR`. Task state, approvals, follow-ups, usage logs, panels, and audit logs are each written as one Markdown file per record. Memory record files can be rebuilt from memory Markdown with:
+Operational state is also stored as local Markdown records under `MYHACKS_RECORDS_DIR`. Task state, approvals, follow-ups, usage logs, panels, and audit logs are each written as one Markdown file per record. Memory record files can be rebuilt from memory Markdown with:
 
 ```bash
-vitadex records rebuild-memory
-vitadex records validate
-vitadex records manifest
+myhacks records rebuild-memory
+myhacks records validate
+myhacks records manifest
 ```
 
-Automated workflows should update record files through VitaDex commands so state transitions stay reliable. `MANIFEST.md` and `index.json` are generated from record files; they are not the source of truth.
+Automated workflows should update record files through MyHacks commands so state transitions stay reliable. `MANIFEST.md` and `index.json` are generated from record files; they are not the source of truth.
 
 ## Security Invariants
 

@@ -7,10 +7,10 @@ Use this checklist before tagging a public release.
 ```bash
 pytest
 ruff check .
-vitadex records validate
-vitadex records manifest
-vitadex doctor
-mypy --no-incremental --no-sqlite-cache vitadex
+myhacks records validate
+myhacks records manifest
+myhacks doctor
+mypy --no-incremental --no-sqlite-cache myhacks
 cd dashboard-web
 npm test -- --run
 npm run lint
@@ -20,7 +20,7 @@ npm run build
 If local mypy cache is corrupted, use a temporary cache:
 
 ```bash
-mypy --cache-dir /tmp/vitadex-mypy-cache vitadex
+mypy --cache-dir /tmp/myhacks-mypy-cache myhacks
 ```
 
 ## Privacy Review

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from vitadex.models.approval import ApprovalRecord
-from vitadex.services.approval_service import ApprovalService
+from myhacks.models.approval import ApprovalRecord
+from myhacks.services.approval_service import ApprovalService
 
 
 def test_approval_queue(conn):

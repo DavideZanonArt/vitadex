@@ -1,6 +1,6 @@
 # Codex Local Workflow
 
-This document describes the recommended setup for using `vitadex` as the public core and Codex as a local agent on top of an untracked personal overlay.
+This document describes the recommended setup for using `myhacks` as the public core and Codex as a local agent on top of an untracked personal overlay.
 
 ## Goal
 
@@ -11,10 +11,10 @@ This document describes the recommended setup for using `vitadex` as the public 
 
 ## Recommended Structure
 
-- local clone of the `vitadex` repository
+- local clone of the `myhacks` repository
 - `.env.local` untracked inside the clone
-- `CONSTITUTION.local.md` in `VITADEX_STATE_ROOT`
-- memory, records, logs, and workspace in `~/.vitadex/`
+- `CONSTITUTION.local.md` in `MYHACKS_STATE_ROOT`
+- memory, records, logs, and workspace in `~/.myhacks/`
 
 ## Bootstrap
 
@@ -23,7 +23,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ./scripts/bootstrap-local.sh
-vitadex init
+myhacks init
 ```
 
 ## How Codex Works

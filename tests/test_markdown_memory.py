@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from vitadex.models.memory import MemoryRecord
+from myhacks.models.memory import MemoryRecord
 
 
 def test_markdown_export_works(memory, root):

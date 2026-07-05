@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from vitadex.models.asset import AssetLink, AssetRecord, AssetReminder, AssetValue
-from vitadex.services.asset_service import AssetService
+from myhacks.models.asset import AssetLink, AssetRecord, AssetReminder, AssetValue
+from myhacks.services.asset_service import AssetService
 
 
 def test_asset_service_sorts_and_filters_expiring_assets():

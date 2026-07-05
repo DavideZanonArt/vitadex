@@ -1,6 +1,6 @@
 # Examples
 
-This directory contains anonymous fixtures and outputs for inspecting VitaDex without using real personal data.
+This directory contains anonymous fixtures and outputs for inspecting MyHacks without using real personal data.
 
 ## Rules
 
@@ -23,14 +23,14 @@ This directory contains anonymous fixtures and outputs for inspecting VitaDex wi
 For the fastest product tour, run:
 
 ```bash
-vitadex init
-vitadex demo seed
-vitadex dashboard
-vitadex approvals list
-vitadex followups list
+myhacks init
+myhacks demo seed
+myhacks dashboard
+myhacks approvals list
+myhacks followups list
 ```
 
-The seeded demo shows how VitaDex connects memory, task state, an approval queue, and a follow-up without performing external actions.
+The seeded demo shows how MyHacks connects memory, task state, an approval queue, and a follow-up without performing external actions.
 
 ## Contribution Checklist
 

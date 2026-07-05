@@ -4,14 +4,14 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from vitadex.cli import app
-from vitadex.models.approval import ApprovalRecord
-from vitadex.models.followup import FollowupRecord
-from vitadex.models.task import TaskRecord
-from vitadex.panels.renderer import PanelRenderer
-from vitadex.services.approval_service import ApprovalService
-from vitadex.services.followup_service import FollowupService
-from vitadex.services.panel_service import PanelService
+from myhacks.cli import app
+from myhacks.models.approval import ApprovalRecord
+from myhacks.models.followup import FollowupRecord
+from myhacks.models.task import TaskRecord
+from myhacks.panels.renderer import PanelRenderer
+from myhacks.services.approval_service import ApprovalService
+from myhacks.services.followup_service import FollowupService
+from myhacks.services.panel_service import PanelService
 
 
 def test_panel_created_from_task(conn, tasks, root):
@@ -61,9 +61,9 @@ def test_local_serve_command_can_initialize(tmp_path: Path):
         app,
         ["serve"],
         env={
-            "VITADEX_ROOT": str(tmp_path),
-            "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
-            "VITADEX_IGNORE_CONSTITUTION": "true",
+            "MYHACKS_ROOT": str(tmp_path),
+            "MYHACKS_RECORDS_DIR": str(tmp_path / "records"),
+            "MYHACKS_IGNORE_CONSTITUTION": "true",
         },
     )
 

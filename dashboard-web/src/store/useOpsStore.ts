@@ -10,6 +10,8 @@ import type {
   KnowledgeSource,
   PaginatedItems,
   UnifiedItem,
+  WorkspaceApp,
+  WorkspaceAppsResponse,
 } from '@/types'
 import { fetchJson } from '@/utils/api'
 
@@ -29,6 +31,7 @@ type OpsState = {
   snapshot: DashboardSnapshot | null
   knowledgeSnapshot: KnowledgeSnapshot | null
   operations: UnifiedItem[]
+  workspaceApps: WorkspaceApp[]
   selectedEntity: EntityDetail | null
   knowledgeItems: KnowledgeSnapshot['mainDocs']
   selectedKnowledgeItem: KnowledgeContent | null
@@ -44,6 +47,7 @@ type OpsState = {
   refreshKnowledgeSnapshot: () => Promise<void>
   refreshOperations: () => Promise<void>
   refreshKnowledgeItems: () => Promise<void>
+  refreshWorkspaceApps: () => Promise<void>
   refreshAll: () => Promise<void>
   selectEntity: (kind: EntityKind, entityId: string) => Promise<void>
   selectKnowledgeItem: (itemId: string) => Promise<void>
@@ -65,6 +69,7 @@ export const useOpsStore = create<OpsState>((set, get) => ({
   snapshot: null,
   knowledgeSnapshot: null,
   operations: [],
+  workspaceApps: [],
   selectedEntity: null,
   knowledgeItems: [],
   selectedKnowledgeItem: null,
@@ -119,10 +124,19 @@ export const useOpsStore = create<OpsState>((set, get) => ({
     }>(query ? `/api/knowledge/items?${query}` : '/api/knowledge/items')
     set({ knowledgeItems: response.items, error: null })
   },
+  refreshWorkspaceApps: async () => {
+    const response = await fetchJson<WorkspaceAppsResponse>('/api/workspace/apps')
+    set({ workspaceApps: response.items, error: null })
+  },
   refreshAll: async () => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all([get().refreshSnapshot(), get().refreshOperations(), get().refreshKnowledgeSnapshot()])
+      await Promise.all([
+        get().refreshSnapshot(),
+        get().refreshOperations(),
+        get().refreshKnowledgeSnapshot(),
+        get().refreshWorkspaceApps(),
+      ])
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Unknown error' })
     } finally {

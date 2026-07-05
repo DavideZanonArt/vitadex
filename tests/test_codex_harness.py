@@ -4,11 +4,11 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from vitadex.cli import app
-from vitadex.integrations.codex_harness.adapter import CodexHarnessAdapter
-from vitadex.integrations.codex_harness.config import CodexHarnessConfig
-from vitadex.models.task import TaskRecord
-from vitadex.services.audit_service import AuditService
+from myhacks.cli import app
+from myhacks.integrations.codex_harness.adapter import CodexHarnessAdapter
+from myhacks.integrations.codex_harness.config import CodexHarnessConfig
+from myhacks.models.task import TaskRecord
+from myhacks.services.audit_service import AuditService
 
 
 def test_codex_disabled_fails_closed(conn, tasks, root):
@@ -77,9 +77,9 @@ def test_denied_paths_are_blocked(conn, tasks, root):
 def test_codex_cli_commands(tmp_path: Path):
     runner = CliRunner()
     env = {
-        "VITADEX_ROOT": str(tmp_path),
-        "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
-        "VITADEX_IGNORE_CONSTITUTION": "true",
+        "MYHACKS_ROOT": str(tmp_path),
+        "MYHACKS_RECORDS_DIR": str(tmp_path / "records"),
+        "MYHACKS_IGNORE_CONSTITUTION": "true",
     }
     created = runner.invoke(
         app,

@@ -1,6 +1,6 @@
 # Asset Tracking
 
-VitaDex can model renewable assets such as domains, repositories, deployment projects, subscriptions, licenses, contracts, and warranties without storing private data in the public repository.
+MyHacks can model renewable assets such as domains, repositories, deployment projects, subscriptions, licenses, contracts, and warranties without storing private data in the public repository.
 
 The public core provides:
 

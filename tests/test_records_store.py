@@ -6,9 +6,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from vitadex.cli import app
-from vitadex.core.records import connect, get, upsert, validate_records, write_manifest
-from vitadex.migrations.sqlite_to_markdown import migrate_sqlite_to_markdown
+from myhacks.cli import app
+from myhacks.core.records import connect, get, upsert, validate_records, write_manifest
+from myhacks.migrations.sqlite_to_markdown import migrate_sqlite_to_markdown
 
 
 def test_records_validate_manifest_and_atomic_write(tmp_path: Path) -> None:
@@ -41,9 +41,9 @@ def test_records_validate_reports_broken_markdown(tmp_path: Path) -> None:
 def test_records_cli_validate_manifest_and_doctor(tmp_path: Path) -> None:
     runner = CliRunner()
     env = {
-        "VITADEX_ROOT": str(tmp_path),
-        "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
-        "VITADEX_IGNORE_CONSTITUTION": "true",
+        "MYHACKS_ROOT": str(tmp_path),
+        "MYHACKS_RECORDS_DIR": str(tmp_path / "records"),
+        "MYHACKS_IGNORE_CONSTITUTION": "true",
     }
 
     assert runner.invoke(app, ["init"], env=env).exit_code == 0

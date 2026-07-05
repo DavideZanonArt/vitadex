@@ -1,21 +1,21 @@
 # Future OpenClaw Integration
 
-OpenClaw should treat `vitadex` as a local and auditable backend.
+OpenClaw should treat `myhacks` as a local and auditable backend.
 
 ## CLI contract
 
-- Create tasks: `vitadex task create --title ... --area ... --goal ...`
-- Plan: `vitadex task plan <task_id>`
-- Run dry-run: `vitadex task execute <task_id> --dry-run`
-- Bind Codex: `vitadex codex bind <task_id>`
-- Run Codex dry-run: `vitadex codex run <task_id> --dry-run`
-- Read dashboard: `vitadex dashboard`
-- Read approvals: `vitadex approvals list`
+- Create tasks: `myhacks task create --title ... --area ... --goal ...`
+- Plan: `myhacks task plan <task_id>`
+- Run dry-run: `myhacks task execute <task_id> --dry-run`
+- Bind Codex: `myhacks codex bind <task_id>`
+- Run Codex dry-run: `myhacks codex run <task_id> --dry-run`
+- Read dashboard: `myhacks dashboard`
+- Read approvals: `myhacks approvals list`
 
 ## Codex harness split
 
 Codex owns the agent session, thread continuation, workspace changes, and delegated
-skills. `vitadex` owns the task registry, memory, local profile, permissions,
+skills. `myhacks` owns the task registry, memory, local profile, permissions,
 approval queue, follow-ups, audit log, channel formatting, dashboard, safe mode,
 and final summary. The adapter starts in `dry_run` and `fail_closed`.
 
@@ -25,7 +25,7 @@ Telegram can create tasks and show compact dashboards. It must not send external
 
 ## Codex
 
-Codex can add or improve skills, templates, and tests. It must stay inside the local `vitadex` workspace and must not use business repositories or data.
+Codex can add or improve skills, templates, and tests. It must stay inside the local `myhacks` workspace and must not use business repositories or data.
 
 ## Gmail
 

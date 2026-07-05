@@ -135,6 +135,18 @@ const mockedStore = {
     },
   },
   knowledgeItems: [],
+  workspaceApps: [
+    {
+      id: 'asset-dashboard',
+      title: 'Asset Dashboard',
+      scope: 'personal' as const,
+      source: 'workspace' as const,
+      kind: 'app' as const,
+      path: 'asset-dashboard/index.html',
+      url: '/workspace-apps/asset-dashboard/',
+      updatedAt: '2026-06-21T11:00:00+00:00',
+    },
+  ],
   operations: [],
   selectedEntity: null,
   selectedKnowledgeItem: null,
@@ -147,6 +159,7 @@ const mockedStore = {
   refreshOperations: vi.fn(),
   refreshKnowledgeSnapshot: vi.fn(),
   refreshKnowledgeItems: vi.fn(),
+  refreshWorkspaceApps: vi.fn(),
   refreshAll: vi.fn(),
   selectEntity: vi.fn(),
   selectKnowledgeItem: vi.fn(),
@@ -214,6 +227,22 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { name: /recent workspace/i })).toBeInTheDocument()
   })
 
+  it('renders private workspace apps on the dashboard', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell connection="connected">
+          <AppRoutes />
+        </AppShell>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('heading', { name: /private workspace apps/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /asset dashboard/i })).toHaveAttribute(
+      'href',
+      '/workspace-apps/asset-dashboard/',
+    )
+  })
+
   it('renders the local runtime architecture on the dashboard', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -269,6 +298,6 @@ describe('App routes', () => {
     )
 
     expect(screen.getByText('Workspace locale connesso')).toBeInTheDocument()
-    expect(screen.queryByText('/tmp/vitadex-demo/workspace')).not.toBeInTheDocument()
+    expect(screen.queryByText('/tmp/myhacks-demo/workspace')).not.toBeInTheDocument()
   })
 })

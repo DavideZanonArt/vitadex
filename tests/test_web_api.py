@@ -5,17 +5,17 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from vitadex.core.records import connect, init_records
-from vitadex.models.approval import ApprovalRecord
-from vitadex.models.followup import FollowupRecord
-from vitadex.models.task import TaskRecord
-from vitadex.panels.base import Panel
-from vitadex.services.approval_service import ApprovalService
-from vitadex.services.audit_service import AuditService
-from vitadex.services.followup_service import FollowupService
-from vitadex.services.panel_service import PanelService
-from vitadex.services.task_service import TaskService
-from vitadex.web.app import create_web_app
+from myhacks.core.records import connect, init_records
+from myhacks.models.approval import ApprovalRecord
+from myhacks.models.followup import FollowupRecord
+from myhacks.models.task import TaskRecord
+from myhacks.panels.base import Panel
+from myhacks.services.approval_service import ApprovalService
+from myhacks.services.audit_service import AuditService
+from myhacks.services.followup_service import FollowupService
+from myhacks.services.panel_service import PanelService
+from myhacks.services.task_service import TaskService
+from myhacks.web.app import create_web_app
 
 
 def _client(
@@ -28,7 +28,7 @@ def _client(
     client = TestClient(
         create_web_app(root=tmp_path, state_root=state_root, records_dir=records_dir, access_token=access_token)
     )
-    client.cookies.set("vitadex_session", access_token)
+    client.cookies.set("myhacks_session", access_token)
     return client
 
 
@@ -139,6 +139,49 @@ def test_runtime_endpoint_exposes_local_architecture_without_absolute_paths(tmp_
     assert {item["id"] for item in payload["serviceFiles"]} >= {"indexes", "events", "config", "schemas", "exports"}
     serialized = response.text
     assert str(tmp_path) not in serialized
+
+
+def test_workspace_apps_are_listed_and_served_from_workspace(tmp_path: Path) -> None:
+    records_dir = tmp_path / "records"
+    state_root = tmp_path / "state"
+    app_dir = state_root / "workspace" / "asset-dashboard"
+    app_dir.mkdir(parents=True)
+    (app_dir / "index.html").write_text(
+        "<!doctype html><title>Asset Dashboard</title><h1>Private local app</h1>",
+        encoding="utf-8",
+    )
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir, state_root=state_root)
+
+    response = client.get("/api/workspace/apps")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    assert payload["items"][0]["title"] == "Asset Dashboard"
+    assert payload["items"][0]["path"] == "asset-dashboard/index.html"
+    assert payload["items"][0]["url"] == "/workspace-apps/asset-dashboard/"
+    assert str(tmp_path) not in response.text
+
+    app_response = client.get("/workspace-apps/asset-dashboard/")
+    assert app_response.status_code == 200
+    assert "Private local app" in app_response.text
+
+
+def test_workspace_app_route_rejects_path_escape(tmp_path: Path) -> None:
+    records_dir = tmp_path / "records"
+    state_root = tmp_path / "state"
+    app_dir = state_root / "workspace" / "asset-dashboard"
+    app_dir.mkdir(parents=True)
+    (app_dir / "index.html").write_text("<title>Asset Dashboard</title>", encoding="utf-8")
+    (state_root / "secret.txt").write_text("do not expose", encoding="utf-8")
+    _seed_dashboard(tmp_path, records_dir)
+    client = _client(tmp_path, records_dir, state_root=state_root)
+
+    response = client.get("/workspace-apps/asset-dashboard/../secret.txt")
+
+    assert response.status_code == 404
+    assert "do not expose" not in response.text
 
 
 def test_operations_support_kind_and_search_filters(tmp_path: Path) -> None:
@@ -334,7 +377,7 @@ def test_create_web_app_uses_records_under_state_root_override_when_records_dir_
     expected_records_dir = state_root / "records"
     default_records_dir = tmp_path / "records"
     client = TestClient(create_web_app(root=tmp_path, state_root=state_root, access_token="test-token"))
-    client.cookies.set("vitadex_session", "test-token")
+    client.cookies.set("myhacks_session", "test-token")
 
     response = client.get("/api/dashboard/snapshot")
 
@@ -432,4 +475,4 @@ def test_root_bootstrap_sets_session_cookie_from_access_token(tmp_path: Path) ->
     response = client.get("/?access_token=test-token", follow_redirects=False)
 
     assert response.status_code == 307
-    assert "vitadex_session=" in response.headers["set-cookie"]
+    assert "myhacks_session=" in response.headers["set-cookie"]

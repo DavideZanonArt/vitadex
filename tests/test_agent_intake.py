@@ -5,10 +5,10 @@ import re
 
 from typer.testing import CliRunner
 
-from vitadex.cli import app
-from vitadex.models.memory import MemoryRecord
-from vitadex.services.agent_intake_service import AgentIntakeService
-from vitadex.services.audit_service import AuditService
+from myhacks.cli import app
+from myhacks.models.memory import MemoryRecord
+from myhacks.services.agent_intake_service import AgentIntakeService
+from myhacks.services.audit_service import AuditService
 
 
 def test_agent_intake_creates_housing_workflow(conn, memory, tasks):
@@ -33,7 +33,7 @@ def test_agent_intake_creates_housing_workflow(conn, memory, tasks):
     assert result["approvals"][0]["payload"]["action_id"].startswith("act_")
     assert result["followups"]
     assert "maximum monthly budget" in result["plan"]["missing_info"]
-    assert "*VitaDex - intake completed*" in result["markdown"]
+    assert "*MyHacks - intake completed*" in result["markdown"]
     assert "*Email sending*" in result["markdown"]
     assert "Not executed" in result["markdown"]
     assert "agent.intake.completed" in [log["event_type"] for log in AuditService(conn).list()]
@@ -42,10 +42,10 @@ def test_agent_intake_creates_housing_workflow(conn, memory, tasks):
 def test_agent_intake_cli_outputs_markdown_and_json(tmp_path):
     runner = CliRunner()
     env = {
-        "VITADEX_ROOT": str(tmp_path),
-        "VITADEX_RECORDS_DIR": str(tmp_path / "records"),
-        "VITADEX_SAFE_MODE": "true",
-        "VITADEX_IGNORE_CONSTITUTION": "true",
+        "MYHACKS_ROOT": str(tmp_path),
+        "MYHACKS_RECORDS_DIR": str(tmp_path / "records"),
+        "MYHACKS_SAFE_MODE": "true",
+        "MYHACKS_IGNORE_CONSTITUTION": "true",
     }
     message = "Find me housing options to stay 6 months in Demo City, center or max 10 minutes by car."
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to `vitadex`.
+Thanks for contributing to `myhacks`.
 
 ## Basic Rules
 
@@ -23,7 +23,7 @@ cp .env.example .env.local
 ```bash
 pytest
 ruff check .
-mypy vitadex
+mypy myhacks
 ```
 
 ## Pull Request

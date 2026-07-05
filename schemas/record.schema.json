@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/DavideZanonArt/vitadex/schemas/record.schema.json",
-  "title": "VitaDex Markdown Record Payload",
+  "$id": "https://github.com/DavideZanonArt/myhacks/schemas/record.schema.json",
+  "title": "MyHacks Markdown Record Payload",
   "type": "object",
   "required": ["id"],
   "properties": {

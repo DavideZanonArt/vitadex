@@ -21,7 +21,7 @@
 
 - use only `.env.local`
 - use only `CONSTITUTION.local.md`
-- keep `VITADEX_STATE_ROOT` outside the repository
+- keep `MYHACKS_STATE_ROOT` outside the repository
 - do not commit memory, records, event journals, exports, logs, or workspace files
 
 ## Release
